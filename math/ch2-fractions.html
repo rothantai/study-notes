@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2b6cd4">
+<title>第2章 分數的運算｜圖解重點</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--g:#2e9b57;--g-d:#1f7040;--g-l:#e8f6ee;--b:#2b6cd4;--b-d:#1c4c9c;--b-l:#e8f0fc;--r:#d8433b;--r-d:#a92d26;--r-l:#fdeeed;--y:#f5c518;--y-l:#fff8d9;--o:#e8892b;--o-l:#fff1e2;--p:#7b4fb0;--p-l:#f3eefa;--ink:#1f2933;--mute:#5b6773;--line:#d9dee3;--bg:#f2f4f7}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:110px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif;font-size:16px;line-height:1.65;-webkit-text-size-adjust:100%}
+svg text{font-family:"Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif}
+a{color:var(--b-d)}
+/* top bar */
+.top{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 2px 6px rgba(0,0,0,.05)}
+.top .row{max-width:800px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:8px 16px 4px}
+.top .home{text-decoration:none;font-weight:700;font-size:14px;white-space:nowrap}
+.top h1{font-size:16px;margin:0;font-weight:900;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prog{font-size:13px;color:var(--mute);white-space:nowrap}
+.bar{height:4px;background:#e3e7eb;max-width:800px;margin:0 auto}
+.bar i{display:block;height:100%;width:0;background:var(--g);transition:width .3s}
+.nav{max-width:800px;margin:0 auto;display:flex;gap:6px;overflow-x:auto;padding:6px 16px 8px;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav a{flex:none;text-decoration:none;font-size:14px;font-weight:700;padding:4px 12px;border-radius:999px;background:#f1f4f7;color:#333;border:1px solid #dde3e9}
+.nav a.done{background:var(--g-l);border-color:#9fd3b2;color:var(--g-d)}
+main{max-width:800px;margin:0 auto;padding:12px 16px 40px}
+section.card{background:#fff;border-radius:16px;padding:16px;margin:0 0 16px;box-shadow:0 1px 4px rgba(0,0,0,.06);border-top:5px solid var(--c,#333)}
+.c1{--c:var(--g)}.c2{--c:var(--b)}.c3{--c:var(--o)}.c4{--c:var(--p)}.c0{--c:#3d4a57}
+.sh{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.sh .num{background:var(--c);color:#fff;font-weight:900;font-size:15px;padding:3px 10px;border-radius:8px;flex:none}
+.sh h2{margin:0;font-size:19px;font-weight:900;line-height:1.3}
+h3{font-size:16px;margin:16px 0 8px;font-weight:900;display:flex;align-items:center;gap:8px}
+h3::before{content:"";width:4px;height:1.1em;border-radius:2px;background:var(--c,#333);flex:none}
+p{margin:0 0 8px}
+.small{font-size:14.5px;color:#333}
+.grid2,.grid3{display:grid;gap:10px}
+@media (min-width:640px){.grid2{grid-template-columns:1fr 1fr}.grid3{grid-template-columns:repeat(3,1fr)}}
+.box{border:1.3px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff}
+.box.g{border-color:#b7dfc6;background:var(--g-l)}.box.b{border-color:#bcd0f3;background:var(--b-l)}.box.y{border-color:#f1d56a;background:var(--y-l)}.box.p{border-color:#d6c6ee;background:var(--p-l)}
+.must{background:var(--y-l);border:1.3px solid #f1d56a;border-left:6px solid var(--y);border-radius:10px;padding:10px 12px}
+.warn{background:var(--r-l);border:1.5px solid #f0a8a3;border-left:6px solid var(--r);border-radius:10px;padding:10px 12px}
+.tag{display:inline-block;font-size:13px;font-weight:900;padding:0 8px;border-radius:6px;margin-right:6px;vertical-align:1px}
+.must .tag,.tag.y{background:var(--y);color:#4a3b00}.warn .tag{background:var(--r);color:#fff}
+.blue{color:var(--b-d);font-weight:700}.red{color:var(--r-d);font-weight:700}.green{color:var(--g-d);font-weight:700}.orange{color:#b4600f;font-weight:700}.purple{color:#5a3f8c;font-weight:700}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -4px;padding:0 4px}
+table{border-collapse:collapse;width:100%;font-size:14.5px;min-width:460px}
+table.fit{min-width:0}
+th,td{border:1px solid #cfd6dd;padding:6px 8px;text-align:left;vertical-align:middle}
+th{background:#f1f4f7;font-weight:700}
+table.c th,table.c td{text-align:center}
+.hint{font-size:12.5px;color:var(--mute);margin:4px 0 0}
+.fig svg{width:100%;height:auto;display:block}
+.cap{font-size:13px;color:var(--mute);text-align:center;margin-top:4px}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;margin:0 2px;font-size:.92em}
+.fr>span:first-child{border-bottom:1.3px solid currentColor;padding:0 2px}
+.fr>span:last-child{padding:0 2px}
+.flow{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-weight:700;font-size:14.5px}
+.flow span{padding:3px 10px;border-radius:8px;background:#f1f4f7;border:1px solid #d6dde4}
+.flow i{font-style:normal;color:#7a8590}
+.map{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media (min-width:640px){.map{grid-template-columns:repeat(4,1fr)}}
+.map a{border-radius:12px;padding:10px 12px;color:#fff;text-decoration:none}
+.map b{display:block;font-size:16px}
+.map span{font-size:13px;opacity:.95}
+.law{border:1.5px solid #d6c6ee;border-radius:12px;padding:10px 12px;background:#fff}
+.law .f{font-size:20px;font-weight:900;color:#5a3f8c;text-align:center;margin:6px 0}
+.xo{display:grid;gap:8px}
+@media (min-width:640px){.xo{grid-template-columns:1fr 1fr}}
+.xo div{border:1.2px solid #f0c4c1;border-radius:10px;padding:8px 10px;font-size:15px}
+.xo .x{color:var(--r-d)}.xo .x::before{content:"✗ ";font-weight:900}
+.xo .v{color:var(--g-d)}.xo .v::before{content:"✓ ";font-weight:900}
+.sd{border-collapse:collapse;width:auto;min-width:0}
+.sd td{border:none;padding:2px 10px;text-align:right;font-weight:700;font-size:18px}
+.sd td.d{border-right:2px solid #333;color:var(--b-d)}
+.sd tr.l td:not(.d){border-bottom:2px solid #333}
+.big{font-size:20px;font-weight:900;text-align:center}
+/* done button */
+.done-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:14px;padding:12px;border-radius:12px;border:2px dashed #9fd3b2;background:#fff;color:var(--g-d);font:inherit;font-weight:900;font-size:16px;cursor:pointer}
+.done-btn[aria-pressed="true"]{background:var(--g);border:2px solid var(--g);color:#fff}
+/* quiz */
+.q{border:1.3px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px;background:#fff}
+.q .qh{display:flex;gap:8px}
+.qn{flex:none;width:26px;height:26px;border-radius:50%;background:#3d4a57;color:#fff;font-weight:900;font-size:14px;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.opt{display:grid;grid-template-columns:1fr 1fr;gap:2px 12px;margin:6px 0 0;padding:0;list-style:none}
+details{margin-top:8px}
+summary{cursor:pointer;font-weight:700;color:var(--b-d);font-size:15px;list-style:none;display:inline-block;padding:4px 12px;border-radius:8px;background:var(--b-l);border:1px solid #bcd0f3}
+summary::-webkit-details-marker{display:none}
+details[open] summary{background:var(--b);color:#fff}
+details .ans{margin-top:8px;padding:8px 10px;border-radius:8px;background:var(--g-l);border:1px solid #b7dfc6;font-size:15px}
+.score{display:flex;gap:8px;margin-top:8px}
+.score button{flex:1;padding:8px;border-radius:8px;border:1.5px solid var(--line);background:#fff;font:inherit;font-weight:700;cursor:pointer}
+.score button.on.ok{background:var(--g);color:#fff;border-color:var(--g)}
+.score button.on.ng{background:var(--r);color:#fff;border-color:var(--r)}
+.result{position:sticky;bottom:12px;margin-top:12px;background:#3d4a57;color:#fff;border-radius:12px;padding:10px 14px;font-weight:700;display:flex;justify-content:space-between;align-items:center;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+.result button{background:#fff;color:#3d4a57;border:none;border-radius:8px;padding:4px 10px;font:inherit;font-weight:700;cursor:pointer}
+.dl{display:block;text-align:center;margin:8px 0 0;padding:12px;border-radius:12px;background:#fff;border:1.3px solid var(--line);text-decoration:none;font-weight:700}
+@media print{.top,.done-btn,.score,.result,.dl{display:none}details{display:block}details .ans{display:block}body{background:#fff}section.card{box-shadow:none;break-inside:avoid-page}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="row">
+    <a class="home" href="../index.html">← 首頁</a>
+    <h1>第 2 章　分數的運算</h1>
+    <span class="prog" id="progtxt">已懂 0／6</span>
+  </div>
+  <div class="bar"><i id="progbar"></i></div>
+  <nav class="nav" id="nav">
+    <a href="#s1">2-1 因數倍數</a><a href="#s2">質因數分解</a><a href="#s3">2-2 公因數公倍數</a><a href="#s4">2-2 應用題</a><a href="#s5">2-3 分數運算</a><a href="#s6">2-4 指數律</a><a href="#quiz">練習 12 題</a>
+  </nav>
+</header>
+
+<main>
+  <div class="map" style="margin-bottom:16px">
+    <a href="#s1" style="background:var(--g)"><b>2-1 因數與倍數</b><span>倍數判別、質數、質因數分解</span></a>
+    <a href="#s3" style="background:var(--b)"><b>2-2 公因數公倍數</b><span>短除法、標準分解式、應用題</span></a>
+    <a href="#s5" style="background:var(--o)"><b>2-3 分數運算</b><span>約分通分、比大小、加減乘除</span></a>
+    <a href="#s6" style="background:var(--p)"><b>2-4 指數律</b><span>同底數乘除、次方的次方</span></a>
+  </div>
+
+  <!-- s1 -->
+  <section class="card c1" id="s1">
+    <div class="sh"><span class="num">2-1</span><h2>因數與倍數：一組關係，兩種說法</h2></div>
+    <div class="box g" style="text-align:center">
+      <div class="big" style="font-size:26px">12 ＝ 3 × 4</div>
+      <p class="small" style="margin:0">3 和 4 都是 12 的<b class="green">因數</b>；12 是 3 和 4 的<b class="blue">倍數</b></p>
+    </div>
+    <div class="fig" style="margin-top:10px">
+      <svg viewBox="0 0 420 150" id="pairs"></svg>
+      <div class="cap">找 36 的因數：從 1 開始「成對」找，兩數相同或交叉就停</div>
+    </div>
+    <div class="grid3" style="margin-top:10px">
+      <div class="box small"><b>1</b> 是所有整數的因數</div>
+      <div class="box small"><b>0</b> 是所有整數的倍數（0 不能當除數）</div>
+      <div class="box small">因數<b>個數有限</b>，倍數<b>無限多個</b></div>
+    </div>
+
+    <h3>倍數判別法 <span class="tag y">必考</span></h3>
+    <div class="tw"><table>
+      <tr><th>判斷</th><th>方法</th><th>例子</th></tr>
+      <tr><td class="green">2 的倍數</td><td>個位數是 0、2、4、6、8</td><td>35<b>8</b> ✓</td></tr>
+      <tr><td class="green">5 的倍數</td><td>個位數是 0 或 5</td><td>71<b>5</b> ✓</td></tr>
+      <tr><td class="green">4 的倍數</td><td><b>末兩位</b>是 4 的倍數</td><td>5<b>36</b>：36÷4＝9 ✓</td></tr>
+      <tr><td class="blue">3 的倍數</td><td>各位數字<b>和</b>是 3 的倍數</td><td>276：2＋7＋6＝15 ✓</td></tr>
+      <tr><td class="blue">9 的倍數</td><td>各位數字<b>和</b>是 9 的倍數</td><td>729：7＋2＋9＝18 ✓</td></tr>
+      <tr><td class="orange">11 的倍數</td><td>奇數位和 與 偶數位和 的<b>差</b>是 11 的倍數（含 0）</td><td>209：(2＋9)－0＝11 ✓</td></tr>
+      <tr><td class="purple">6 的倍數</td><td>同時是 2 和 3 的倍數</td><td>414 ✓</td></tr>
+    </table></div>
+    <p class="hint">表格可以左右滑動</p>
+
+    <h3>質數與合數（1～50）</h3>
+    <div class="fig"><svg viewBox="0 0 400 210" id="sieve"></svg></div>
+    <div class="tw" style="margin-top:8px"><table class="fit">
+      <tr><th>質數</th><td>大於 1，因數<b>只有 1 和自己</b></td></tr>
+      <tr><th>合數</th><td>大於 1，因數<b>超過 2 個</b></td></tr>
+      <tr><th>1</th><td><b class="red">既不是質數，也不是合數</b></td></tr>
+    </table></div>
+    <div class="must small" style="margin-top:8px"><span class="tag">記</span>50 以內有 <b>15 個</b>質數；<b>2 是唯一的偶質數</b>。</div>
+    <button class="done-btn" data-id="s1" aria-pressed="false">我懂了</button>
+  </section>
+
+  <!-- s2 -->
+  <section class="card c1" id="s2">
+    <div class="sh"><span class="num">2-1</span><h2>質因數分解：拆到只剩質數</h2></div>
+    <div class="grid2">
+      <div class="box"><b>方法一：樹狀圖</b><svg viewBox="0 0 300 240" width="100%" id="tree"></svg></div>
+      <div class="box"><b>方法二：短除法</b>
+        <p class="small">用質數一直除，除到商是質數</p>
+        <div style="display:flex;justify-content:center">
+          <table class="sd">
+            <tr class="l"><td class="d">2</td><td>360</td></tr><tr class="l"><td class="d">2</td><td>180</td></tr><tr class="l"><td class="d">2</td><td>90</td></tr>
+            <tr class="l"><td class="d">3</td><td>45</td></tr><tr class="l"><td class="d">3</td><td>15</td></tr><tr><td></td><td>5</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div class="must" style="margin-top:10px;text-align:center"><span class="tag">標準分解式</span><div class="big">360 ＝ 2<sup>3</sup> × 3<sup>2</sup> × 5</div><span class="small">質數由小到大排列，相同的質數寫成次方</span></div>
+    <div class="grid2" style="margin-top:10px">
+      <div class="box small"><b>質因數</b>＝既是因數又是質數。360 的質因數只有 <b>2、3、5</b>。</div>
+      <div class="box small"><b>因數個數：</b>2<sup>3</sup>×3<sup>2</sup>×5<sup>1</sup> → (3＋1)×(2＋1)×(1＋1)＝<b>24 個</b></div>
+    </div>
+    <button class="done-btn" data-id="s2" aria-pressed="false">我懂了</button>
+  </section>
+
+  <!-- s3 -->
+  <section class="card c2" id="s3">
+    <div class="sh"><span class="num">2-2</span><h2>最大公因數 與 最小公倍數</h2></div>
+    <p class="small">符號：(a, b) 是最大公因數，[a, b] 是最小公倍數</p>
+    <div class="fig">
+      <svg viewBox="0 0 420 220">
+        <circle cx="160" cy="110" r="92" fill="#cfe0f7" fill-opacity=".75" stroke="#2b6cd4" stroke-width="2.5"/>
+        <circle cx="260" cy="110" r="92" fill="#fde1d0" fill-opacity=".75" stroke="#e8892b" stroke-width="2.5"/>
+        <path d="M210 33 A92 92 0 0 1 210 187 A92 92 0 0 1 210 33Z" fill="#fff3b0"/>
+        <text x="120" y="22" text-anchor="middle" font-size="15" font-weight="900" fill="#1c4c9c">24 ＝ 2³ × 3</text>
+        <text x="300" y="22" text-anchor="middle" font-size="15" font-weight="900" fill="#b4600f">36 ＝ 2² × 3²</text>
+        <text x="120" y="118" text-anchor="middle" font-size="22" font-weight="900" fill="#1c4c9c">2</text>
+        <text x="210" y="92" text-anchor="middle" font-size="22" font-weight="900" fill="#6b5200">2　2</text>
+        <text x="210" y="128" text-anchor="middle" font-size="22" font-weight="900" fill="#6b5200">3</text>
+        <text x="300" y="118" text-anchor="middle" font-size="22" font-weight="900" fill="#b4600f">3</text>
+        <text x="210" y="160" text-anchor="middle" font-size="11" fill="#6b5200">共同的部分</text>
+        <text x="210" y="214" text-anchor="middle" font-size="12.5" fill="#333">最大公因數＝<tspan font-weight="900">中間</tspan>　最小公倍數＝<tspan font-weight="900">全部</tspan></text>
+      </svg>
+    </div>
+    <div class="grid2" style="margin-top:8px">
+      <div class="box y"><b>(24, 36)</b>＝2×2×3＝<b style="font-size:20px">12</b></div>
+      <div class="box b"><b>[24, 36]</b>＝2×(2×2×3)×3＝<b style="font-size:20px">72</b></div>
+    </div>
+    <div class="box small" style="margin-top:8px">驗算：兩數相乘＝(a,b)×[a,b]　24×36＝864＝12×72 ✓（只適用<b>兩個數</b>）</div>
+
+    <h3>短除法一次求兩個</h3>
+    <div class="box" style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;justify-content:center">
+      <table class="sd">
+        <tr class="l"><td class="d">2</td><td>24</td><td>36</td></tr><tr class="l"><td class="d">2</td><td>12</td><td>18</td></tr><tr class="l"><td class="d">3</td><td>6</td><td>9</td></tr>
+        <tr><td></td><td style="color:#b4600f">2</td><td style="color:#b4600f">3</td></tr>
+      </table>
+      <div class="small">左邊相乘：2×2×3＝<b>12</b><br>L 形全部相乘：12×2×3＝<b>72</b></div>
+    </div>
+
+    <h3>標準分解式法</h3>
+    <div class="tw"><table class="c">
+      <tr><th></th><th>2</th><th>3</th></tr>
+      <tr><td>24</td><td>2<sup>3</sup></td><td>3<sup>1</sup></td></tr>
+      <tr><td>36</td><td>2<sup>2</sup></td><td>3<sup>2</sup></td></tr>
+      <tr style="background:var(--y-l)"><td>最大公因數</td><td colspan="2">取<b>次方小</b>的：2<sup>2</sup>×3＝12</td></tr>
+      <tr style="background:var(--b-l)"><td>最小公倍數</td><td colspan="2">取<b>次方大</b>的：2<sup>3</sup>×3<sup>2</sup>＝72</td></tr>
+    </table></div>
+    <button class="done-btn" data-id="s3" aria-pressed="false">我懂了</button>
+  </section>
+
+  <!-- s4 -->
+  <section class="card c2" id="s4">
+    <div class="sh"><span class="num">2-2</span><h2>應用題：用公因數還是公倍數？</h2></div>
+    <div class="grid2">
+      <div class="box y"><b>最大公因數 →「分」</b>
+        <ul class="small" style="margin:4px 0 0;padding-left:20px"><li>平分給最多人，剛好分完</li><li>長方形切成<b>最大正方形</b></li><li>繩子剪成等長、每段最長</li><li>答案通常<b>比原數小</b></li></ul></div>
+      <div class="box b"><b>最小公倍數 →「合」</b>
+        <ul class="small" style="margin:4px 0 0;padding-left:20px"><li>各隔幾天，<b>下次同一天</b></li><li>磁磚拼成最小正方形</li><li>齒輪再對齊、公車同時發車</li><li>答案通常<b>比原數大</b></li></ul></div>
+    </div>
+    <h3>長方形切成最大正方形</h3>
+    <div class="fig"><svg viewBox="0 0 420 200" id="cut"></svg></div>
+    <div class="box small">84 cm × 60 cm 切成最大的相同正方形 → 邊長＝(84, 60)＝<b>12 cm</b>，共 7×5＝<b>35 塊</b></div>
+    <h3>兩人下次同一天</h3>
+    <div class="fig"><svg viewBox="0 0 470 150" id="meet"></svg></div>
+    <div class="box small">每 6 天和每 8 天，今天同時去 → 下次＝[6, 8]＝<b>24 天後</b></div>
+    <h3>常考性質</h3>
+    <div class="grid3">
+      <div class="box small"><b>互質</b>：最大公因數是 1。互質兩數的最小公倍數＝<b>相乘</b>。</div>
+      <div class="box small"><b>倍數關係</b>：a 是 b 的倍數 → (a,b)＝b、[a,b]＝a</div>
+      <div class="box small"><b>知三求一</b>：(a,b)＝6、[a,b]＝72、a＝18 → b＝6×72÷18＝<b>24</b></div>
+    </div>
+    <div class="warn small" style="margin-top:8px"><span class="tag">易錯</span>互質不一定是質數：8 和 15 都是合數，但互質。</div>
+    <button class="done-btn" data-id="s4" aria-pressed="false">我懂了</button>
+  </section>
+
+  <!-- s5 -->
+  <section class="card c3" id="s5">
+    <div class="sh"><span class="num">2-3</span><h2>分數的四則運算</h2></div>
+    <h3>正負分數在數線上</h3>
+    <div class="fig"><svg viewBox="0 0 640 110" id="nl"></svg></div>
+    <div class="grid3" style="margin-top:8px">
+      <div class="box small"><b>負號可移動</b>：<span class="fr"><span>－2</span><span>3</span></span>＝<span class="fr"><span>2</span><span>－3</span></span>＝－<span class="fr"><span>2</span><span>3</span></span></div>
+      <div class="box small"><b>約分</b>（除以最大公因數）：<span class="fr"><span>18</span><span>24</span></span>＝<span class="fr"><span>3</span><span>4</span></span></div>
+      <div class="box small"><b>通分</b>（分母取最小公倍數）：<span class="fr"><span>5</span><span>6</span></span>、<span class="fr"><span>3</span><span>8</span></span> → <span class="fr"><span>20</span><span>24</span></span>、<span class="fr"><span>9</span><span>24</span></span></div>
+    </div>
+    <h3>比較大小</h3>
+    <div class="grid2">
+      <div class="box"><b>正分數：通分後比分子</b><br><span class="fr"><span>3</span><span>4</span></span>＝<span class="fr"><span>21</span><span>28</span></span> ＞ <span class="fr"><span>20</span><span>28</span></span>＝<span class="fr"><span>5</span><span>7</span></span></div>
+      <div class="box"><b class="red">負分數：絕對值大的反而小</b><br>－<span class="fr"><span>3</span><span>4</span></span> ＜ －<span class="fr"><span>5</span><span>7</span></span></div>
+    </div>
+    <h3>加減乘除做法 <span class="tag y">必考</span></h3>
+    <div class="tw"><table>
+      <tr><th>運算</th><th>步驟</th><th>例題</th></tr>
+      <tr><td class="orange">加減</td><td>通分 → 分子相加減 → 約分</td><td>－<span class="fr"><span>2</span><span>3</span></span>＋<span class="fr"><span>5</span><span>6</span></span>＝－<span class="fr"><span>4</span><span>6</span></span>＋<span class="fr"><span>5</span><span>6</span></span>＝<span class="fr"><span>1</span><span>6</span></span></td></tr>
+      <tr><td class="orange">乘</td><td>先定正負（奇負偶正）→ 先約分再乘</td><td>(－<span class="fr"><span>3</span><span>4</span></span>)×<span class="fr"><span>8</span><span>9</span></span>＝－<span class="fr"><span>2</span><span>3</span></span></td></tr>
+      <tr><td class="orange">除</td><td>除以一個數＝<b>乘以倒數</b>（0 沒有倒數）</td><td><span class="fr"><span>5</span><span>6</span></span>÷(－<span class="fr"><span>10</span><span>9</span></span>)＝<span class="fr"><span>5</span><span>6</span></span>×(－<span class="fr"><span>9</span><span>10</span></span>)＝－<span class="fr"><span>3</span><span>4</span></span></td></tr>
+      <tr><td class="orange">帶分數</td><td>先化成假分數</td><td>－2<span class="fr"><span>1</span><span>3</span></span>＝－<span class="fr"><span>7</span><span>3</span></span></td></tr>
+    </table></div>
+    <h3>運算順序</h3>
+    <div class="flow" style="justify-content:center"><span style="background:#3d4a57;color:#fff">① 括號</span><i>→</i><span style="background:var(--p);color:#fff">② 次方</span><i>→</i><span style="background:var(--o);color:#fff">③ 乘除（由左而右）</span><i>→</i><span style="background:var(--b);color:#fff">④ 加減（由左而右）</span></div>
+    <div class="box small" style="margin-top:8px;text-align:center">例：<span class="fr"><span>1</span><span>2</span></span>－<span class="fr"><span>2</span><span>3</span></span>×(－<span class="fr"><span>3</span><span>4</span></span>)＝<span class="fr"><span>1</span><span>2</span></span>＋<span class="fr"><span>1</span><span>2</span></span>＝1（先乘再加）</div>
+    <div class="warn small" style="margin-top:8px"><span class="tag">易錯</span>－2<span class="fr"><span>1</span><span>3</span></span> ≠ －2＋<span class="fr"><span>1</span><span>3</span></span>；連除由左而右：<span class="fr"><span>1</span><span>2</span></span>÷<span class="fr"><span>1</span><span>4</span></span>÷2＝1</div>
+    <button class="done-btn" data-id="s5" aria-pressed="false">我懂了</button>
+  </section>
+
+  <!-- s6 -->
+  <section class="card c4" id="s6">
+    <div class="sh"><span class="num">2-4</span><h2>指數律</h2></div>
+    <div class="box p" style="text-align:center"><span style="font-size:30px;font-weight:900">2<sup style="color:#7b4fb0">5</sup></span>　＝ 2×2×2×2×2 ＝ 32<br><span class="small">2 是<b>底數</b>、5 是<b>指數</b>：5 個 2 相乘</span></div>
+    <h3>四條指數律</h3>
+    <div class="grid2">
+      <div class="law"><b>① 同底數相乘：指數<span class="red">相加</span></b><div class="f">a<sup>m</sup>×a<sup>n</sup>＝a<sup>m＋n</sup></div><p class="small">2<sup>3</sup>×2<sup>2</sup>＝2<sup>5</sup></p></div>
+      <div class="law"><b>② 同底數相除：指數<span class="red">相減</span></b><div class="f">a<sup>m</sup>÷a<sup>n</sup>＝a<sup>m－n</sup></div><p class="small">3<sup>5</sup>÷3<sup>2</sup>＝3<sup>3</sup>（m＞n）</p></div>
+      <div class="law"><b>③ 次方的次方：指數<span class="red">相乘</span></b><div class="f">(a<sup>m</sup>)<sup>n</sup>＝a<sup>m×n</sup></div><p class="small">(5<sup>2</sup>)<sup>3</sup>＝5<sup>6</sup></p></div>
+      <div class="law"><b>④ 乘積的次方：<span class="red">各自</span>次方</b><div class="f">(a×b)<sup>n</sup>＝a<sup>n</sup>×b<sup>n</sup></div><p class="small">(2×5)<sup>3</sup>＝1000；(<span class="fr"><span>2</span><span>3</span></span>)<sup>2</sup>＝<span class="fr"><span>4</span><span>9</span></span></p></div>
+    </div>
+    <div class="box p small" style="margin-top:8px;text-align:center"><b>規定：</b>a<sup>0</sup>＝1（a≠0）</div>
+    <h3>負數的次方：看括號 <span class="tag y">必考</span></h3>
+    <div class="tw"><table class="c fit">
+      <tr><th>寫法</th><th>結果</th></tr>
+      <tr><td>(－2)<sup>4</sup></td><td class="blue">16</td></tr>
+      <tr><td>－2<sup>4</sup>（次方只管 2）</td><td class="red">－16</td></tr>
+      <tr><td>(－2)<sup>3</sup></td><td class="red">－8</td></tr>
+      <tr><td>(－<span class="fr"><span>1</span><span>2</span></span>)<sup>3</sup></td><td class="red">－<span class="fr"><span>1</span><span>8</span></span></td></tr>
+    </table></div>
+    <div class="must small" style="margin-top:8px"><span class="tag">口訣</span>負數的<b>偶數次方是正，奇數次方是負</b>；(－1)<sup>100</sup>＝1、(－1)<sup>99</sup>＝－1</div>
+    <h3>易錯</h3>
+    <div class="xo">
+      <div><span class="x">2<sup>3</sup>×2<sup>4</sup>＝2<sup>12</sup></span><br><span class="v">指數相加：2<sup>7</sup></span></div>
+      <div><span class="x">2<sup>3</sup>×3<sup>4</sup>＝6<sup>7</sup></span><br><span class="v">底數不同不能合併</span></div>
+      <div><span class="x">(2<sup>3</sup>)<sup>2</sup>＝2<sup>5</sup></span><br><span class="v">指數相乘：2<sup>6</sup></span></div>
+      <div><span class="x">2<sup>3</sup>＝6</span><br><span class="v">2×2×2＝8</span></div>
+      <div><span class="x">2<sup>3</sup>＋2<sup>3</sup>＝2<sup>6</sup></span><br><span class="v">相加沒有指數律：8＋8＝16</span></div>
+      <div><span class="x">－3<sup>2</sup>＝9</span><br><span class="v">－3<sup>2</sup>＝－9；(－3)<sup>2</sup>＝9</span></div>
+    </div>
+    <button class="done-btn" data-id="s6" aria-pressed="false">我懂了</button>
+  </section>
+
+  <!-- quiz -->
+  <section class="card c0" id="quiz">
+    <div class="sh"><span class="num">練習</span><h2>重點練習 12 題</h2></div>
+    <p class="small">先在紙上算，再點「看答案」，最後按答對或答錯。</p>
+    <div id="qlist"></div>
+    <div class="result"><span id="scoretxt">答對 0 題／已作答 0 題</span><button id="reset" type="button" style="white-space:nowrap">重來</button></div>
+  </section>
+
+  <a class="dl" href="ch2-fractions.pdf">下載 A4 列印版（PDF）</a>
+</main>
+
+<script>
+(function(){
+  // ---------- quiz data ----------
+  var F=function(a,b){return '<span class="fr"><span>'+a+'</span><span>'+b+'</span></span>';};
+  var Q=[
+    ['下列哪一個是質數？',['51','57','59','91'],'<b>(C) 59</b>　51＝3×17、57＝3×19、91＝7×13'],
+    ['下列哪一個數是 11 的倍數？',['1234','2453','3452','5162'],'<b>(B) 2453</b>　(3＋4)－(5＋2)＝0，是 11 的倍數'],
+    ['寫出 504 的標準分解式，並求它有幾個因數。',null,'<b>2<sup>3</sup>×3<sup>2</sup>×7</b>；(3＋1)(2＋1)(1＋1)＝<b>24 個</b>'],
+    ['求 (48, 72) 和 [48, 72]。',null,'48＝2<sup>4</sup>×3、72＝2<sup>3</sup>×3<sup>2</sup> → (48,72)＝<b>24</b>，[48,72]＝<b>144</b>'],
+    ['兩數的最大公因數是 6、最小公倍數是 72，一數是 18，另一數是多少？',null,'6×72÷18＝<b>24</b>'],
+    ['84 cm × 60 cm 的紙切成最大的相同正方形，沒有剩。邊長多少？共幾塊？',null,'(84,60)＝<b>12 cm</b>；7×5＝<b>35 塊</b>'],
+    ['A 公車每 12 分鐘、B 公車每 18 分鐘一班，7:00 同時發車，下次同時發車是幾點？',null,'[12,18]＝36 分鐘 → <b>7:36</b>'],
+    ['由大到小排列：－'+F(3,5)+'、－'+F(2,3)+'、－'+F(5,8),null,'通分成 120：－72、－80、－75 → <b>－'+F(3,5)+' ＞ －'+F(5,8)+' ＞ －'+F(2,3)+'</b>'],
+    ['計算：(－'+F(3,4)+')÷'+F(9,8)+'×(－2)',null,'(－'+F(3,4)+')×'+F(8,9)+'×(－2)＝<b>'+F(4,3)+'</b>'],
+    ['計算：'+F(1,2)+'－'+F(2,3)+'×(－'+F(3,4)+')＋1'+F(1,6),null,'先乘：'+F(1,2)+'＋'+F(1,2)+'＋'+F(7,6)+'＝<b>'+F(13,6)+'</b>'],
+    ['計算：2<sup>5</sup>×2<sup>3</sup>÷2<sup>6</sup>，以及 (－2)<sup>4</sup>＋(－2<sup>4</sup>)',null,'2<sup>5＋3－6</sup>＝2<sup>2</sup>＝<b>4</b>；16＋(－16)＝<b>0</b>'],
+    ['計算：(－'+F(1,2)+')<sup>3</sup>×4<sup>2</sup>÷(－1)<sup>101</sup>',null,'(－'+F(1,8)+')×16÷(－1)＝<b>2</b>']
+  ];
+  var store={get:function(k){try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}},set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
+  var KEY='math-ch2-v1';var st=store.get(KEY)||{done:{},score:{}};
+  var list=document.getElementById('qlist');
+  Q.forEach(function(q,i){
+    var d=document.createElement('div');d.className='q';
+    var opts=q[1]?'<ol class="opt">'+q[1].map(function(o,j){return '<li>('+'ABCD'[j]+') '+o+'</li>';}).join('')+'</ol>':'';
+    d.innerHTML='<div class="qh"><span class="qn">'+(i+1)+'</span><div style="flex:1">'+q[0]+opts+'</div></div>'+
+      '<details><summary>看答案</summary><div class="ans">'+q[2]+'</div><div class="score"><button type="button" class="ok" data-i="'+i+'" data-v="1">✓ 我答對了</button><button type="button" class="ng" data-i="'+i+'" data-v="0">✗ 我答錯了</button></div></details>';
+    list.appendChild(d);
+  });
+  function render(){
+    var n=0;document.querySelectorAll('.done-btn').forEach(function(b){var on=!!st.done[b.dataset.id];b.setAttribute('aria-pressed',on);b.textContent=on?'✓ 已懂（再按一次取消）':'我懂了';if(on)n++;
+      var a=document.querySelector('.nav a[href="#'+b.dataset.id+'"]');if(a)a.classList.toggle('done',on);});
+    document.getElementById('progtxt').textContent='已懂 '+n+'／6';document.getElementById('progbar').style.width=(n/6*100)+'%';
+    var ok=0,tot=0;Object.keys(st.score).forEach(function(k){tot++;if(st.score[k])ok++;});
+    document.getElementById('scoretxt').textContent='答對 '+ok+'／'+tot+' 題（共 12 題）';
+    document.querySelectorAll('.score button').forEach(function(b){var v=st.score[b.dataset.i];b.classList.toggle('on',v!==undefined&&String(+v)===b.dataset.v);});
+  }
+  document.addEventListener('click',function(e){
+    var b=e.target.closest('.done-btn');if(b){st.done[b.dataset.id]=!st.done[b.dataset.id];store.set(KEY,st);render();return;}
+    var s=e.target.closest('.score button');if(s){st.score[s.dataset.i]=s.dataset.v==='1';store.set(KEY,st);render();return;}
+    if(e.target.id==='reset'){st.score={};store.set(KEY,st);document.querySelectorAll('#qlist details').forEach(function(d){d.open=false;});render();}
+  });
+  render();
+
+  // ---------- diagrams ----------
+  var NS="http://www.w3.org/2000/svg";
+  function el(t,a,p){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
+  function tx(p,x,y,s,a){var t=el('text',Object.assign({x:x,y:y},a||{}),p);t.textContent=s;return t;}
+  var P=document.getElementById('pairs'),fs=[1,2,3,4,6,9,12,18,36],cols=['#2e9b57','#2b6cd4','#e8892b','#7b4fb0'];
+  fs.forEach(function(f,i){var x=30+i*45;el('circle',{cx:x,cy:110,r:16,fill:i==4?'#fff3b0':'#fff',stroke:'#555','stroke-width':1.5},P);tx(P,x,116,f,{'text-anchor':'middle','font-size':14,'font-weight':900});});
+  for(var i=0;i<4;i++){var x1=30+i*45,x2=30+(8-i)*45,mx=(x1+x2)/2,h=(x2-x1)/2*0.55;
+    el('path',{d:'M'+x1+' 92 Q'+mx+' '+(92-h*1.6)+' '+x2+' 92',fill:'none',stroke:cols[i],'stroke-width':2.5},P);
+    tx(P,mx,92-h*0.8-2,fs[i]+'×'+fs[8-i],{'text-anchor':'middle','font-size':11,'font-weight':700,fill:cols[i]});}
+  tx(P,210,146,'6×6（自己配自己）→ 共 9 個因數',{'text-anchor':'middle','font-size':11.5,fill:'#a92d26','font-weight':700});
+  var S=document.getElementById('sieve');function isP(n){if(n<2)return false;for(var d=2;d*d<=n;d++)if(n%d==0)return false;return true;}
+  for(var n=1;n<=50;n++){var c=(n-1)%10,r=Math.floor((n-1)/10),x=c*40,y=r*42,pr=isP(n);
+    el('rect',{x:x+2,y:y+2,width:36,height:38,rx:5,fill:n==1?'#eee':(pr?'#2e9b57':'#f5f7f9'),stroke:'#cfd6dd'},S);
+    tx(S,x+20,y+27,n,{'text-anchor':'middle','font-size':15,'font-weight':pr?900:500,fill:pr?'#fff':(n==1?'#999':'#555')});}
+  var T=document.getElementById('tree');
+  var nodes=[[50,22,'360',0],[20,62,'2',1],[90,62,'180',0],[60,102,'2',1],[130,102,'90',0],[100,142,'2',1],[170,142,'45',0],[140,182,'3',1],[210,182,'15',0],[180,222,'3',1],[240,222,'5',1]];
+  [[0,1],[0,2],[2,3],[2,4],[4,5],[4,6],[6,7],[6,8],[8,9],[8,10]].forEach(function(e){el('line',{x1:nodes[e[0]][0],y1:nodes[e[0]][1]+6,x2:nodes[e[1]][0],y2:nodes[e[1]][1]-16,stroke:'#888','stroke-width':1.5},T);});
+  nodes.forEach(function(n){if(n[3])el('circle',{cx:n[0],cy:n[1]-5,r:14,fill:'#e8f6ee',stroke:'#2e9b57','stroke-width':2},T);tx(T,n[0],n[1],n[2],{'text-anchor':'middle','font-size':15,'font-weight':900,fill:n[3]?'#1f7040':'#333'});});
+  tx(T,170,40,'圈起來的都是質數',{'font-size':11.5,fill:'#1f7040','font-weight':700});
+  var C=document.getElementById('cut'),s=2.1;
+  for(var i=0;i<7;i++)for(var j=0;j<5;j++)el('rect',{x:20+i*12*s,y:15+j*12*s,width:12*s,height:12*s,fill:(i+j)%2?'#fff3b0':'#fde9a0',stroke:'#c9a52a','stroke-width':1},C);
+  el('rect',{x:20,y:15,width:84*s,height:60*s,fill:'none',stroke:'#333','stroke-width':2.5},C);
+  tx(C,20+42*s,15+60*s+18,'84 cm（7 格）',{'text-anchor':'middle','font-size':12,'font-weight':700});
+  tx(C,20+84*s+8,15+30*s,'60 cm',{'font-size':12,'font-weight':700});tx(C,20+84*s+8,15+30*s+16,'（5 格）',{'font-size':11,fill:'#555'});
+  tx(C,20+6*s,15+6*s+5,'12',{'text-anchor':'middle','font-size':11,'font-weight':900,fill:'#6b5200'});
+  var M=document.getElementById('meet'),sx=16;
+  el('line',{x1:20,y1:75,x2:20+26*sx,y2:75,stroke:'#555','stroke-width':1.5},M);
+  for(var d=0;d<=26;d+=2){tx(M,20+d*sx,96,d,{'text-anchor':'middle','font-size':10,fill:'#777'});el('line',{x1:20+d*sx,y1:72,x2:20+d*sx,y2:78,stroke:'#999'},M);}
+  [0,6,12,18,24].forEach(function(d){el('circle',{cx:20+d*sx,cy:50,r:9,fill:'#2b6cd4'},M);});
+  [0,8,16,24].forEach(function(d){el('circle',{cx:20+d*sx,cy:120,r:9,fill:'#e8892b'},M);});
+  tx(M,20,30,'小明（每 6 天）',{'font-size':11.5,'font-weight':700,fill:'#1c4c9c'});
+  tx(M,20+9*sx,142,'小華（每 8 天）',{'font-size':11.5,'font-weight':700,fill:'#b4600f'});
+  el('rect',{x:20+24*sx-14,y:36,width:28,height:98,rx:8,fill:'none',stroke:'#d8433b','stroke-width':2.5},M);
+  tx(M,20+24*sx,26,'第 24 天',{'text-anchor':'middle','font-size':12,'font-weight':900,fill:'#a92d26'});
+  var N=document.getElementById('nl'),o=320,u=120;
+  el('line',{x1:40,y1:60,x2:610,y2:60,stroke:'#333','stroke-width':2},N);el('polygon',{points:'610,54 622,60 610,66',fill:'#333'},N);
+  for(var k=-2;k<=2;k++){el('line',{x1:o+k*u,y1:52,x2:o+k*u,y2:68,stroke:'#333','stroke-width':2},N);tx(N,o+k*u,88,k,{'text-anchor':'middle','font-size':16,'font-weight':700});}
+  [[-1.5,'－3/2','#a92d26'],[-1/3,'－1/3','#a92d26'],[0.75,'3/4','#1c4c9c'],[5/3,'5/3','#1c4c9c']].forEach(function(p){var x=o+p[0]*u;el('circle',{cx:x,cy:60,r:7,fill:p[2]},N);tx(N,x,38,p[1],{'text-anchor':'middle','font-size':16,'font-weight':900,fill:p[2]});});
+})();
+</script>
+</body>
+</html>
