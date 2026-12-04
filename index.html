@@ -28,26 +28,36 @@ h2{font-size:18px;margin:8px 0 10px;font-weight:900}
 <body>
 <header><div><h1>國一圖解複習</h1><p>用手機看重點、做練習，按「我懂了」記錄進度</p></div></header>
 <main>
+  <a class="card" href="review.html" style="--c:#d8433b">
+    <div class="ic">本</div>
+    <div><b>我的錯題本</b><span id="revtxt">答錯的題目、標記的段落、還不熟的字卡都在這裡</span></div>
+    <div class="go">›</div>
+  </a>
   <h2>數學</h2>
   <a class="card" href="math/ch2-fractions.html" style="--c:#2b6cd4">
     <div class="ic">2</div>
-    <div><b>第 2 章　分數的運算</b><span>因數倍數・公因數公倍數・分數四則・指數律・練習 12 題</span></div>
+    <div><b>第 2 章　分數的運算</b><span>因數倍數・公因數公倍數・分數四則・指數律・字卡・快問快答 12 題</span></div>
     <div class="go">›</div>
   </a>
   <h2>自然（生物）</h2>
   <a class="card" href="bio/nutrition-transport.html" style="--c:#2e9b57">
     <div class="ic">生</div>
-    <div><b>營養與運輸　圖解複習</b><span>光合作用・酵素・消化・植物運輸・蒸散・心臟與循環・血液・練習 30 題</span></div>
+    <div><b>營養與運輸　圖解複習</b><span>光合作用・酵素・消化・植物運輸・蒸散・心臟與循環・血液・字卡・快問快答 30 題</span></div>
     <div class="go">›</div>
   </a>
   <a class="card" href="bio/common-mistakes.html" style="--c:#d8433b">
     <div class="ic">錯</div>
-    <div><b>易錯觀念加強</b><span>心臟左右・酵素與試劑・葉與莖・微血管交換・練習 12 題</span></div>
+    <div><b>易錯觀念加強</b><span>心臟左右・酵素與試劑・葉與莖・微血管交換・字卡・快問快答 12 題</span></div>
     <div class="go">›</div>
   </a>
   <div class="card soon" style="--c:#c9d1da"><div class="ic" style="background:#c9d1da">＋</div><div><b>更多單元</b><span>陸續加入</span></div></div>
 
-  <div class="tip"><b>小提醒：</b>用手機瀏覽器打開後，選「加到主畫面」，下次點圖示就能直接打開。進度只存在這支手機上。</div>
+  <div class="tip"><b>怎麼用：</b>每個單元先看筆記，再翻「字卡」，最後做「快問快答」。答錯會顯示提示，可以一鍵跳回筆記，也會自動放進錯題本。<br><b>小提醒：</b>用手機瀏覽器打開後，選「加到主畫面」，下次點圖示就能直接打開。進度只存在這支手機上。</div>
 </main>
+<script>
+(function(){try{var S=JSON.parse(localStorage.getItem('study-notes-v1'))||{};var w=S.wrong||{},n=0,m=Object.keys(S.marks||{}).length;
+  Object.keys(w).forEach(function(k){if(!w[k].fixed)n++;});
+  if(n||m)document.getElementById('revtxt').textContent='待訂正 '+n+' 題・標記 '+m+' 段';}catch(e){}})();
+</script>
 </body>
 </html>

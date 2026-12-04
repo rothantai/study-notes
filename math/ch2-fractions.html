@@ -7,6 +7,7 @@
 <title>第2章 分數的運算｜圖解重點</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/phone.css">
+<link rel="stylesheet" href="../assets/study.css">
 </head>
 <body>
 
@@ -18,7 +19,7 @@
   </div>
   <div class="bar"><i id="progbar"></i></div>
   <nav class="nav" id="nav">
-    <a href="#s1">2-1 因數倍數</a><a href="#s2">質因數分解</a><a href="#s3">2-2 公因數公倍數</a><a href="#s4">2-2 應用題</a><a href="#s5">2-3 分數運算</a><a href="#s6">2-4 指數律</a><a href="#quiz">練習 12 題</a>
+    <a href="#s1">2-1 因數倍數</a><a href="#s2">質因數分解</a><a href="#s3">2-2 公因數公倍數</a><a href="#s4">2-2 應用題</a><a href="#s5">2-3 分數運算</a><a href="#s6">2-4 指數律</a><a href="#cards">字卡</a><a href="#quiz">快問快答</a>
   </nav>
 </header>
 
@@ -228,58 +229,51 @@
   </section>
 
   <!-- quiz -->
+  <section class="card c2" id="cards">
+    <div class="sh"><span class="num">字卡</span><h2>名詞與公式字卡</h2></div>
+    <p class="small">點卡片翻面，按「會了」或「還不熟」。下次可以選「只練還不熟」。</p>
+    <div id="fc"></div>
+  </section>
+
   <section class="card c0" id="quiz">
-    <div class="sh"><span class="num">練習</span><h2>重點練習 12 題</h2></div>
-    <p class="small">先在紙上算，再點「看答案」，最後按答對或答錯。</p>
+    <div class="sh"><span class="num">練習</span><h2>隨堂快問快答 12 題</h2></div>
+    <p class="small">直接點選項或輸入答案。答錯會出現解析提示，可以一鍵跳回對應的筆記，也會自動放進「我的錯題本」。</p>
     <div id="qlist"></div>
-    <div class="result"><span id="scoretxt">答對 0 題／已作答 0 題</span><button id="reset" type="button" style="white-space:nowrap">重來</button></div>
   </section>
 
   <a class="dl" href="ch2-fractions.pdf">下載 A4 列印版（PDF）</a>
 </main>
 
+<script src="../assets/study.js"></script>
 <script>
 (function(){
-  // ---------- quiz data ----------
   var F=function(a,b){return '<span class="fr"><span>'+a+'</span><span>'+b+'</span></span>';};
-  var Q=[
-    ['下列哪一個是質數？',['51','57','59','91'],'<b>(C) 59</b>　51＝3×17、57＝3×19、91＝7×13'],
-    ['下列哪一個數是 11 的倍數？',['1234','2453','3452','5162'],'<b>(B) 2453</b>　(3＋4)－(5＋2)＝0，是 11 的倍數'],
-    ['寫出 504 的標準分解式，並求它有幾個因數。',null,'<b>2<sup>3</sup>×3<sup>2</sup>×7</b>；(3＋1)(2＋1)(1＋1)＝<b>24 個</b>'],
-    ['求 (48, 72) 和 [48, 72]。',null,'48＝2<sup>4</sup>×3、72＝2<sup>3</sup>×3<sup>2</sup> → (48,72)＝<b>24</b>，[48,72]＝<b>144</b>'],
-    ['兩數的最大公因數是 6、最小公倍數是 72，一數是 18，另一數是多少？',null,'6×72÷18＝<b>24</b>'],
-    ['84 cm × 60 cm 的紙切成最大的相同正方形，沒有剩。邊長多少？共幾塊？',null,'(84,60)＝<b>12 cm</b>；7×5＝<b>35 塊</b>'],
-    ['A 公車每 12 分鐘、B 公車每 18 分鐘一班，7:00 同時發車，下次同時發車是幾點？',null,'[12,18]＝36 分鐘 → <b>7:36</b>'],
-    ['由大到小排列：－'+F(3,5)+'、－'+F(2,3)+'、－'+F(5,8),null,'通分成 120：－72、－80、－75 → <b>－'+F(3,5)+' ＞ －'+F(5,8)+' ＞ －'+F(2,3)+'</b>'],
-    ['計算：(－'+F(3,4)+')÷'+F(9,8)+'×(－2)',null,'(－'+F(3,4)+')×'+F(8,9)+'×(－2)＝<b>'+F(4,3)+'</b>'],
-    ['計算：'+F(1,2)+'－'+F(2,3)+'×(－'+F(3,4)+')＋1'+F(1,6),null,'先乘：'+F(1,2)+'＋'+F(1,2)+'＋'+F(7,6)+'＝<b>'+F(13,6)+'</b>'],
-    ['計算：2<sup>5</sup>×2<sup>3</sup>÷2<sup>6</sup>，以及 (－2)<sup>4</sup>＋(－2<sup>4</sup>)',null,'2<sup>5＋3－6</sup>＝2<sup>2</sup>＝<b>4</b>；16＋(－16)＝<b>0</b>'],
-    ['計算：(－'+F(1,2)+')<sup>3</sup>×4<sup>2</sup>÷(－1)<sup>101</sup>',null,'(－'+F(1,8)+')×16÷(－1)＝<b>2</b>']
-  ];
-  var store={get:function(k){try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}},set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
-  var KEY='math-ch2-v1';var st=store.get(KEY)||{done:{},score:{}};
-  var list=document.getElementById('qlist');
-  Q.forEach(function(q,i){
-    var d=document.createElement('div');d.className='q';
-    var opts=q[1]?'<ol class="opt">'+q[1].map(function(o,j){return '<li>('+'ABCD'[j]+') '+o+'</li>';}).join('')+'</ol>':'';
-    d.innerHTML='<div class="qh"><span class="qn">'+(i+1)+'</span><div style="flex:1">'+q[0]+opts+'</div></div>'+
-      '<details><summary>看答案</summary><div class="ans">'+q[2]+'</div><div class="score"><button type="button" class="ok" data-i="'+i+'" data-v="1">✓ 我答對了</button><button type="button" class="ng" data-i="'+i+'" data-v="0">✗ 我答錯了</button></div></details>';
-    list.appendChild(d);
-  });
-  function render(){
-    var n=0;document.querySelectorAll('.done-btn').forEach(function(b){var on=!!st.done[b.dataset.id];b.setAttribute('aria-pressed',on);b.textContent=on?'✓ 已懂（再按一次取消）':'我懂了';if(on)n++;
-      var a=document.querySelector('.nav a[href="#'+b.dataset.id+'"]');if(a)a.classList.toggle('done',on);});
-    document.getElementById('progtxt').textContent='已懂 '+n+'／6';document.getElementById('progbar').style.width=(n/6*100)+'%';
-    var ok=0,tot=0;Object.keys(st.score).forEach(function(k){tot++;if(st.score[k])ok++;});
-    document.getElementById('scoretxt').textContent='答對 '+ok+'／'+tot+' 題（共 12 題）';
-    document.querySelectorAll('.score button').forEach(function(b){var v=st.score[b.dataset.i];b.classList.toggle('on',v!==undefined&&String(+v)===b.dataset.v);});
-  }
-  document.addEventListener('click',function(e){
-    var b=e.target.closest('.done-btn');if(b){st.done[b.dataset.id]=!st.done[b.dataset.id];store.set(KEY,st);render();return;}
-    var s=e.target.closest('.score button');if(s){st.score[s.dataset.i]=s.dataset.v==='1';store.set(KEY,st);render();return;}
-    if(e.target.id==='reset'){st.score={};store.set(KEY,st);document.querySelectorAll('#qlist details').forEach(function(d){d.open=false;});render();}
-  });
-  render();
+  Study.init({id:'math-ch2',title:'數學 第2章 分數的運算',url:'math/ch2-fractions.html'});
+  Study.doneButtons(6);
+  Study.markSections([].map.call(document.querySelectorAll('section.card[id^="s"]'),function(s){return {el:s,host:s.querySelector('.sh'),id:s.id,label:s.querySelector('h2').textContent};}));
+  var A='因數與倍數',B='質因數分解',C='最大公因數與最小公倍數',D='公因數公倍數應用題',E='分數的四則運算',G='指數律';
+  Study.quiz(document.getElementById('qlist'),[
+    {id:'1',q:'下列哪一個是質數？',opts:['51','57','59','91'],ans:2,sec:'s1',secName:A,hint:'先用倍數判別法：數字和是 3 的倍數就能被 3 整除；再試 7。',explain:'51＝3×17、57＝3×19、91＝7×13，只有 59 是質數。'},
+    {id:'2',q:'下列哪一個數是 11 的倍數？',opts:['1234','2453','3452','5162'],ans:1,sec:'s1',secName:A,hint:'把「奇數位數字和」減「偶數位數字和」，差是 11 的倍數（含 0）才對。',explain:'2453：(3＋4)－(5＋2)＝0，是 11 的倍數。'},
+    {id:'3',q:'504 的標準分解式是哪一個？',opts:['2<sup>3</sup>×3<sup>2</sup>×7','2<sup>2</sup>×3<sup>2</sup>×14','2<sup>3</sup>×63','4×9×14'],ans:0,sec:'s2',secName:B,hint:'標準分解式裡每個底數都必須是<b>質數</b>，並由小到大排列。14、63、4、9 都不是質數。',explain:'504＝2×2×2×3×3×7＝2<sup>3</sup>×3<sup>2</sup>×7。'},
+    {id:'4',q:'(48, 72)＝？（填數字）',ans:['24'],inputmode:'numeric',sec:'s3',secName:C,hint:'48＝2<sup>4</sup>×3、72＝2<sup>3</sup>×3<sup>2</sup>，最大公因數每個質數取<b>次方小</b>的。',explain:'2<sup>3</sup>×3＝24'},
+    {id:'5',q:'[48, 72]＝？（填數字）',ans:['144'],inputmode:'numeric',sec:'s3',secName:C,hint:'最小公倍數每個質數取<b>次方大</b>的。',explain:'2<sup>4</sup>×3<sup>2</sup>＝144'},
+    {id:'6',q:'兩數的最大公因數是 6、最小公倍數是 72，其中一數是 18，另一數是多少？',ans:['24'],inputmode:'numeric',sec:'s4',secName:D,hint:'兩數相乘＝最大公因數×最小公倍數。',explain:'6×72÷18＝24'},
+    {id:'7',q:'84 cm × 60 cm 的紙切成最大的相同正方形，沒有剩。正方形邊長是幾 cm？',ans:['12'],inputmode:'numeric',sec:'s4',secName:D,hint:'邊長要同時整除 84 和 60，又要最大 → 用最大公因數還是最小公倍數？',explain:'(84, 60)＝12 cm，共 7×5＝35 塊。'},
+    {id:'8',q:'A 公車每 12 分鐘、B 公車每 18 分鐘一班，7:00 同時發車。至少再過幾分鐘會再同時發車？',ans:['36'],inputmode:'numeric',sec:'s4',secName:D,hint:'「再同時」＝同時是 12 和 18 的倍數中最小的。',explain:'[12, 18]＝36 分鐘，也就是 7:36。'},
+    {id:'9',q:'由大到小排列：－'+F(3,5)+'、－'+F(2,3)+'、－'+F(5,8),opts:['－'+F(3,5)+' ＞ －'+F(5,8)+' ＞ －'+F(2,3),'－'+F(2,3)+' ＞ －'+F(5,8)+' ＞ －'+F(3,5),'－'+F(5,8)+' ＞ －'+F(3,5)+' ＞ －'+F(2,3),'－'+F(3,5)+' ＞ －'+F(2,3)+' ＞ －'+F(5,8)],ans:0,sec:'s5',secName:E,hint:'負數比大小：<b>絕對值大的反而小</b>。先通分（分母 120）比絕對值。',explain:'通分：－72/120、－80/120、－75/120 → －'+F(3,5)+' ＞ －'+F(5,8)+' ＞ －'+F(2,3)},
+    {id:'10',q:'計算：(－'+F(3,4)+')÷'+F(9,8)+'×(－2)＝？',opts:[F(4,3),'－'+F(4,3),F(3,4),'－'+F(3,4)],ans:0,sec:'s5',secName:E,hint:'除以一個數＝乘以它的倒數；兩個負號相乘是正。',explain:'(－'+F(3,4)+')×'+F(8,9)+'×(－2)＝'+F(4,3)},
+    {id:'11',q:'計算：2<sup>5</sup>×2<sup>3</sup>÷2<sup>6</sup>＝？（填數字）',ans:['4'],inputmode:'numeric',sec:'s6',secName:G,hint:'同底數相乘指數<b>相加</b>，相除指數<b>相減</b>。',explain:'2<sup>5＋3－6</sup>＝2<sup>2</sup>＝4'},
+    {id:'12',q:'(－2)<sup>4</sup>＋(－2<sup>4</sup>)＝？',opts:['0','32','－32','16'],ans:0,sec:'s6',secName:G,hint:'括號決定次方管誰：(－2)<sup>4</sup> 是負數整個 4 次方；－2<sup>4</sup> 只有 2 做次方。',explain:'16＋(－16)＝0'}
+  ]);
+  Study.cards(document.getElementById('fc'),{id:'math-ch2',aLabel:'名詞',bLabel:'意思',cards:[
+    ['質數','大於 1，因數只有 1 和自己（2、3、5、7…）'],['合數','大於 1，因數超過 2 個'],['1','既不是質數，也不是合數'],
+    ['質因數','既是因數、又是質數的數'],['標準分解式','質因數由小到大、相同的寫成次方，如 360＝2³×3²×5'],
+    ['最大公因數 (a, b)','兩數共同因數中最大的；約分用'],['最小公倍數 [a, b]','兩數共同倍數中最小的；通分用'],
+    ['互質','最大公因數是 1 的兩數（如 8 和 15）'],['最簡分數','分子分母互質的分數'],['倒數','a/b 的倒數是 b/a；0 沒有倒數'],
+    ['a<sup>m</sup>×a<sup>n</sup>','a<sup>m＋n</sup>（同底數相乘，指數相加）'],['a<sup>m</sup>÷a<sup>n</sup>','a<sup>m－n</sup>（同底數相除，指數相減）'],
+    ['(a<sup>m</sup>)<sup>n</sup>','a<sup>m×n</sup>（次方的次方，指數相乘）'],['a<sup>0</sup>（a≠0）','1'],['負數的偶數次方','正數；奇數次方是負數']
+  ]});
 
   // ---------- diagrams ----------
   var NS="http://www.w3.org/2000/svg";

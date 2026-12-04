@@ -7,6 +7,7 @@
 <title>易錯觀念加強｜營養與運輸</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/phone.css">
+<link rel="stylesheet" href="../assets/study.css">
 <style>.c5{--c:var(--r)}</style>
 </head>
 <body>
@@ -18,7 +19,7 @@
   </div>
   <div class="bar"><i id="progbar"></i></div>
   <nav class="nav">
-    <a href="#s1">心臟與循環</a><a href="#s2">酵素與試劑</a><a href="#s3">光合・葉・莖</a><a href="#s4">消化・交換・血球</a><a href="#quiz">練習 12 題</a>
+    <a href="#s1">心臟與循環</a><a href="#s2">酵素與試劑</a><a href="#s3">光合・葉・莖</a><a href="#s4">消化・交換・血球</a><a href="#cards">字卡</a><a href="#quiz">快問快答</a>
   </nav>
 </header>
 
@@ -208,46 +209,54 @@
     <button class="done-btn" data-id="s4" aria-pressed="false">我懂了</button>
   </section>
 
+  <section class="card c2" id="cards">
+    <div class="sh"><span class="num">字卡</span><h2>易錯說法字卡</h2></div>
+    <p class="small">正面是容易錯的說法，翻面看正確觀念。可以切換方向，或只練「還不熟」的卡片。</p>
+    <div id="fc"></div>
+  </section>
+
   <section class="card c0" id="quiz">
-    <div class="sh"><span class="num">練習</span><h2>同觀念再練 12 題</h2></div>
-    <p class="small">先想好答案，再點「看答案」，最後按答對或答錯。</p>
+    <div class="sh"><span class="num">練習</span><h2>隨堂快問快答 12 題</h2></div>
+    <p class="small">直接點選項。答錯會出現解析提示，可以一鍵跳回對應段落，也會自動放進「我的錯題本」。</p>
     <div id="qlist"></div>
-    <div class="result"><span id="scoretxt"></span><button id="reset" type="button" style="white-space:nowrap">重來</button></div>
   </section>
 </main>
 
+<script src="../assets/study.js"></script>
 <script>
 (function(){
-  var Q=[
-    ['下列哪一項<b>不需要</b>酵素參與？',['澱粉分解成麥芽糖','氧氣由肺泡擴散進入微血管','植物進行光合作用','蛋白質在胃中被分解'],'<b>(B)</b> 擴散是物理現象，不需要酵素'],
-    ['唾液煮沸後冷卻到 37°C，加入澱粉液，再加本氏液隔水加熱，顏色應為：',['藍色','磚紅色','藍黑色','橙色'],'<b>(A) 藍色</b> 煮沸已破壞酵素，冷卻也不會恢復，沒有產生糖'],
-    ['想確認試管中有沒有產生麥芽糖，應使用：',['本氏液','碘液','酒精','澄清石灰水'],'<b>(A) 本氏液</b> 本氏液驗糖；碘液驗澱粉'],
-    ['和光合作用有關、能使澄清石灰水變混濁的氣體是：',['氧氣，是產物','二氧化碳，是原料','氧氣，是原料','二氧化碳，是產物'],'<b>(B)</b> 二氧化碳是光合作用的原料'],
-    ['下列哪一種養分<b>不能</b>提供能量？',['醣類','脂質','維生素','蛋白質'],'<b>(C) 維生素</b>'],
-    ['肝臟製造的膽汁，經由什麼送到小腸？',['血液','淋巴','食道','膽管'],'<b>(D) 膽管</b> 消化液經導管送出，不經過血液'],
-    ['雙子葉植物的莖逐年長粗，累積形成的「木材」主要是：',['韌皮部','表皮','髓','木質部'],'<b>(D) 木質部</b>'],
-    ['關於白血球的敘述，何者正確？',['沒有細胞核','可穿出微血管吞噬病菌','數量最多','主要幫助血液凝固'],'<b>(B)</b> 白血球有核、數量最少；凝血是血小板'],
-    ['面對面觀察心臟圖，位於圖中<b>右下方</b>的腔室是：',['右心房','右心室','左心房','左心室'],'<b>(D) 左心室</b> 圖的右邊＝人體左邊；下方是心室'],
-    ['小腸吸收的脂肪酸經淋巴回到血液，最先進入心臟哪個腔室？',['右心房','左心房','右心室','左心室'],'<b>(A) 右心房</b> 淋巴 → 靜脈 → 右心房'],
-    ['關於心臟的敘述，何者<b>錯誤</b>？',['左心室壁最厚','肺靜脈內流充氧血','右心室把血液送往全身','心房與心室之間有瓣膜'],'<b>(C)</b> 送往全身的是左心室；右心室送血到肺'],
-    ['下列哪一種物質，會由微血管進入組織細胞？',['氧氣','二氧化碳','尿素','其他廢物'],'<b>(A) 氧氣</b> 細胞要用的才會從微血管出來']
-  ];
-  var store={get:function(k){try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}},set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
-  var KEY='bio-mistakes-v1',st=store.get(KEY)||{done:{},score:{}},TOTAL=4;
-  var list=document.getElementById('qlist');
-  Q.forEach(function(q,i){var d=document.createElement('div');d.className='q';
-    d.innerHTML='<div class="qh"><span class="qn">'+(i+1)+'</span><div style="flex:1;min-width:0">'+q[0]+'<ol class="opt">'+q[1].map(function(o,j){return '<li>('+'ABCD'[j]+') '+o+'</li>';}).join('')+'</ol></div></div>'+
-      '<details><summary>看答案</summary><div class="ans">'+q[2]+'</div><div class="score"><button type="button" class="ok" data-i="'+i+'" data-v="1">✓ 我答對了</button><button type="button" class="ng" data-i="'+i+'" data-v="0">✗ 我答錯了</button></div></details>';
-    list.appendChild(d);});
-  function render(){var n=0;document.querySelectorAll('.done-btn').forEach(function(b){var on=!!st.done[b.dataset.id];b.setAttribute('aria-pressed',on);b.textContent=on?'✓ 已懂（再按一次取消）':'我懂了';if(on)n++;var a=document.querySelector('.nav a[href="#'+b.dataset.id+'"]');if(a)a.classList.toggle('done',on);});
-    document.getElementById('progtxt').textContent='已懂 '+n+'／'+TOTAL;document.getElementById('progbar').style.width=(n/TOTAL*100)+'%';
-    var ok=0,t=0;Object.keys(st.score).forEach(function(k){t++;if(st.score[k])ok++;});
-    document.getElementById('scoretxt').textContent='答對 '+ok+'／'+t+' 題（共 12 題）';
-    document.querySelectorAll('.score button').forEach(function(b){var v=st.score[b.dataset.i];b.classList.toggle('on',v!==undefined&&String(+v)===b.dataset.v);});}
-  document.addEventListener('click',function(e){var b=e.target.closest('.done-btn');if(b){st.done[b.dataset.id]=!st.done[b.dataset.id];store.set(KEY,st);render();return;}
-    var s=e.target.closest('.score button');if(s){st.score[s.dataset.i]=s.dataset.v==='1';store.set(KEY,st);render();return;}
-    if(e.target.id==='reset'){st.score={};store.set(KEY,st);document.querySelectorAll('#qlist details').forEach(function(d){d.open=false;});render();}});
-  render();
+  Study.init({id:'bio-mistakes',title:'自然 易錯觀念加強',url:'bio/common-mistakes.html'});
+  Study.doneButtons(4);
+  Study.markSections([].map.call(document.querySelectorAll('section.card[id^="s"]'),function(s){return {el:s,host:s.querySelector('.sh'),id:s.id,label:s.querySelector('h2').textContent};}));
+  var H='心臟與循環',E='酵素、試劑、營養素',P='光合作用、葉片、莖',X='消化、交換、血球';
+  Study.quiz(document.getElementById('qlist'),[
+    {id:'1',q:'下列哪一項<b>不需要</b>酵素參與？',opts:['澱粉分解成麥芽糖','氧氣由肺泡擴散進入微血管','植物進行光合作用','蛋白質在胃中被分解'],ans:1,sec:'s2',secName:E,hint:'只有「化學反應（產生新物質）」需要酵素；擴散、蒸散是物理現象。',explain:'擴散只是物質由濃度高往低移動，沒有產生新物質，不需要酵素。'},
+    {id:'2',q:'唾液煮沸後冷卻到 37°C，加入澱粉液，再加本氏液隔水加熱，顏色應為：',opts:['藍色','磚紅色','藍黑色','橙色'],ans:0,sec:'s2',secName:E,hint:'高溫會破壞酵素，冷卻後<b>不會</b>恢復。沒有酵素作用，就不會產生糖。',explain:'沒有糖 → 本氏液保持藍色。藍黑色是碘液遇澱粉的顏色。'},
+    {id:'3',q:'想確認試管中有沒有產生麥芽糖，應使用：',opts:['本氏液','碘液','酒精','澄清石灰水'],ans:0,sec:'s2',secName:E,hint:'口訣：「碘」找「澱」粉，「本」氏找「糖」。',explain:'本氏液驗糖（要隔水加熱）；碘液驗澱粉。'},
+    {id:'4',q:'和光合作用有關、能使澄清石灰水變混濁的氣體是：',opts:['氧氣，是產物','二氧化碳，是原料','氧氣，是原料','二氧化碳，是產物'],ans:1,sec:'s3',secName:P,hint:'石灰水驗的是哪一種氣體？它在光合作用反應式的箭頭左邊還是右邊？',explain:'二氧化碳使石灰水混濁，它是光合作用的原料。'},
+    {id:'5',q:'下列哪一種養分<b>不能</b>提供能量？',opts:['醣類','脂質','維生素','蛋白質'],ans:2,sec:'s2',secName:E,hint:'能提供能量的只有醣類、脂質、蛋白質三種。',explain:'維生素、水、礦物質都不能提供能量。'},
+    {id:'6',q:'肝臟製造的膽汁，經由什麼送到小腸？',opts:['血液','淋巴','食道','膽管'],ans:3,sec:'s4',secName:X,hint:'消化液是經「導管」直接送到消化道，<b>不經過血液</b>。',explain:'膽汁由肝臟製造、膽囊儲存，經膽管送到小腸。'},
+    {id:'7',q:'雙子葉植物的莖逐年長粗，累積形成的「木材」主要是：',opts:['韌皮部','表皮','髓','木質部'],ans:3,sec:'s3',secName:P,hint:'形成層向內產生的是哪一部分？它也負責運水。',explain:'木材＝逐年累積的木質部。'},
+    {id:'8',q:'關於白血球的敘述，何者正確？',opts:['沒有細胞核','可穿出微血管吞噬病菌','數量最多','主要幫助血液凝固'],ans:1,sec:'s4',secName:X,hint:'白血球有核、數量最少；凝血是血小板的工作。',explain:'白血球能擠出微血管，吞噬病原體。'},
+    {id:'9',q:'面對面觀察心臟圖，位於圖中<b>右下方</b>的腔室是：',opts:['右心房','右心室','左心房','左心室'],ans:3,sec:'s1',secName:H,hint:'面對面看：圖的右邊＝人體的<b>左</b>邊；上面是心房，下面是心室。',explain:'右下方＝左心室。'},
+    {id:'10',q:'小腸吸收的脂肪酸經淋巴回到血液，最先進入心臟哪個腔室？',opts:['右心房','左心房','右心室','左心室'],ans:0,sec:'s1',secName:H,hint:'淋巴會流回靜脈；從靜脈回來的東西，第一站都是同一個腔室。',explain:'淋巴 → 靜脈 → 上大靜脈 → 右心房。'},
+    {id:'11',q:'關於心臟的敘述，何者<b>錯誤</b>？',opts:['左心室壁最厚','肺靜脈內流充氧血','右心室把血液送往全身','心房與心室之間有瓣膜'],ans:2,sec:'s1',secName:H,hint:'題目問「錯誤」。想一想：送血到全身需要最大力氣的是哪一個心室？',explain:'送往全身的是左心室；右心室把血送到肺。'},
+    {id:'12',q:'下列哪一種物質，會由微血管進入組織細胞？',opts:['氧氣','二氧化碳','尿素','其他廢物'],ans:0,sec:'s4',secName:X,hint:'細胞「要用的」才會從微血管出來；細胞「丟掉的」會進入微血管。',explain:'氧氣、養分由微血管進入細胞。'}
+  ]);
+  Study.cards(document.getElementById('fc'),{id:'bio-mistakes',aLabel:'容易錯的說法',bLabel:'正確觀念',cards:[
+    ['膽汁含有分解脂肪的酵素','膽汁<b>不含酵素</b>，只負責乳化（物理性消化）'],
+    ['膽汁由膽囊製造','<b>肝臟</b>製造，膽囊儲存'],
+    ['動脈都流充氧血','<b>肺動脈</b>流缺氧血；肺靜脈流充氧血'],
+    ['低溫會破壞酵素','低溫只讓活性變低，回溫可恢復；<b>高溫</b>才會破壞'],
+    ['木質部運送養分','木質部運<b>水和礦物質</b>；韌皮部運養分'],
+    ['形成層讓莖長高','形成層讓莖<b>長粗</b>'],
+    ['消化液經血液送到消化道','消化液經<b>導管</b>送出，不經過血液'],
+    ['數量最少的血球是血小板','數量最少的是<b>白血球</b>'],
+    ['心臟圖的左邊就是左心','面對面觀察，<b>圖左＝人體右</b>'],
+    ['半透膜 U 形管，有葉那邊水面較低','水能穿過半透膜，兩邊<b>一樣高</b>'],
+    ['水可以補充能量','水<b>不能</b>提供能量'],
+    ['碘液可以檢驗糖','碘液驗<b>澱粉</b>；本氏液驗糖']
+  ]});
   var NS="http://www.w3.org/2000/svg";
   function el(t,a,p){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
   function tx(p,x,y,s,a){var t=el('text',Object.assign({x:x,y:y},a||{}),p);t.textContent=s;return t;}

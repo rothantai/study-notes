@@ -165,6 +165,7 @@ ul.tight li{margin:.4mm 0}
 }
 @media print{.top,.dl,details.reveal summary,.score,.result{display:none!important}}
 </style>
+<link rel="stylesheet" href="../assets/study.css">
 </head>
 <body>
 
@@ -1292,6 +1293,11 @@ ul.tight li{margin:.4mm 0}
   <div class="foot"><span>國一自然｜營養與運輸 圖解複習講義</span><span>12</span></div>
 </section>
 
+
+<section class="page" data-extra id="cards" style="--c:var(--b)">
+  <div class="ph"><div class="num">卡</div><h1>名詞字卡</h1><div class="sub">點卡片翻面；按「會了」或「還不熟」<br>可以只重刷還不熟的卡片</div></div>
+  <div id="fc"></div>
+</section>
 <!-- ================= P13 QUIZ 1 ================= -->
 <section class="page quiz">
   <div class="ph"><div class="num">Q</div><h1>練習題</h1><div class="sub">選擇題 20 ・ 圖表／實驗題 5 ・ 進階觀念題 5</div></div>
@@ -1672,43 +1678,59 @@ ul.tight li{margin:.4mm 0}
 </script>
 
 <a class="dl" href="nutrition-transport.pdf">下載 A4 列印版（PDF）</a>
+<script src="../assets/study.js"></script>
 <script>
 (function(){
- var pages=[].slice.call(document.querySelectorAll('section.page'));
+ Study.init({id:'bio-nt',title:'自然 營養與運輸',url:'bio/nutrition-transport.html'});
+ var pages=[].slice.call(document.querySelectorAll('section.page:not([data-extra])'));
  pages.forEach(function(p,i){p.id='p'+(i+1);});
+ var SEC={p2:'光合作用與葉片',p3:'光合作用實驗',p4:'酵素',p5:'消化系統',p6:'膽汁與小腸吸收',p7:'植物運輸',p8:'蒸散作用',p9:'心臟構造',p10:'肺循環與體循環',p11:'血管與血液',p12:'必考速記與易錯'};
  // nav
  var nav=document.getElementById('topnav');
- [['p2','光合作用'],['p3','光合實驗'],['p4','酵素'],['p5','消化'],['p6','膽汁吸收'],['p7','植物運輸'],['p8','蒸散'],['p9','心臟'],['p10','循環'],['p11','血液'],['p12','易錯'],['p13','練習題']].forEach(function(n){var a=document.createElement('a');a.href='#'+n[0];a.textContent=n[1];nav.appendChild(a);});
+ [['p2','光合作用'],['p3','光合實驗'],['p4','酵素'],['p5','消化'],['p6','膽汁吸收'],['p7','植物運輸'],['p8','蒸散'],['p9','心臟'],['p10','循環'],['p11','血液'],['p12','易錯'],['cards','字卡'],['p13','快問快答']].forEach(function(n){var a=document.createElement('a');a.href='#'+n[0];a.textContent=n[1];nav.appendChild(a);});
  // toc -> links
  document.querySelectorAll('.toc>div').forEach(function(d){var m=(d.textContent.match(/p\.(\d+)/)||[])[1];if(!m)return;var a=document.createElement('a');a.href='#p'+m;while(d.firstChild)a.appendChild(d.firstChild);d.appendChild(a);});
- // move solutions under questions
+ // mark buttons on note pages
+ Study.markSections(Object.keys(SEC).map(function(id){var s=document.getElementById(id);return {el:s,host:s.querySelector('.ph'),id:id,label:SEC[id]};}));
+ // quiz: answers + which note each question belongs to
+ var ANS='CADBCABCADBDCDABCBDACBDCABACDA';
+ var MAP={1:'p3',2:'p3',3:'p3',4:'p3',5:'p4',6:'p4',7:'p4',8:'p6',9:'p6',10:'p6',11:'p7',12:'p7',13:'p7',14:'p8',15:'p8',16:'p8',17:'p9',18:'p10',19:'p11',20:'p11',21:'p3',22:'p4',23:'p6',24:'p9',25:'p8',26:'p10',27:'p10',28:'p8',29:'p6',30:'p3'};
  var qmap={};document.querySelectorAll('.q>.qn').forEach(function(n){qmap[n.textContent.trim()]=n.parentNode;});
- var ids=[];
+ var lastQ=null;
  document.querySelectorAll('.sol').forEach(function(s){
    var m=(s.querySelector('h3').textContent.match(/第\s*(\d+)\s*題/)||[])[1];var q=qmap[m];if(!q)return;
-   var d=document.createElement('details');d.className='reveal';
-   d.innerHTML='<summary>看答案與解析</summary>';d.appendChild(s);
-   var sc=document.createElement('div');sc.className='score';
-   sc.innerHTML='<button type="button" class="ok" data-i="'+m+'" data-v="1">✓ 我答對了</button><button type="button" class="ng" data-i="'+m+'" data-v="0">✗ 我答錯了</button>';
-   d.appendChild(sc);(q.querySelector('.qb')||q).appendChild(d);ids.push(m);
+   var qb=q.querySelector('.qb')||q, ol=qb.querySelector('ol.opt');if(!ol)return;
+   var opts=[].map.call(ol.querySelectorAll('li'),function(li){return li.innerHTML.replace(/^\s*\([A-D]\)\s*/,'');});
+   ol.parentNode.removeChild(ol);
+   var y=s.querySelector('.y'),n=s.querySelector('.n');
+   var stem=qb.querySelector('p').cloneNode(true);[].forEach.call(stem.querySelectorAll('.qtag'),function(t){t.remove();});
+   var why={};
+   if(n){var re=/<b>✗\s*([^<]*)<\/b>([\s\S]*?)(?=<b>✗|$)/g,mm;
+     while((mm=re.exec(n.innerHTML))){var txt=mm[2].trim(),idx=[];
+       (mm[1].match(/\(([A-D])\)/g)||[]).forEach(function(x){idx.push('ABCD'.indexOf(x.charAt(1)));});
+       if(!idx.length){var k='甲乙丙丁'.indexOf(mm[1].trim().charAt(0));if(k>=0)idx.push(k);}
+       idx.forEach(function(k){why[k]=txt;});}}
+   Study.attach(qb,{id:m,q:stem.innerHTML,opts:opts,ans:'ABCD'.indexOf(ANS[m-1]),sec:MAP[m],secName:SEC[MAP[m]],why:why,
+     hint:'回到「'+SEC[MAP[m]]+'」那一段，再看一次圖和重點。',explain:(y?'<p>'+y.innerHTML+'</p>':'')+(n?'<p class="n">'+n.innerHTML+'</p>':''),
+     fig:!!(q.closest('.gq')||qb.querySelector('table'))});
+   lastQ=q;
  });
  // drop answer pages
  pages.forEach(function(p){if(p.querySelector('.sols,.akey'))p.parentNode.removeChild(p);});
- document.querySelectorAll('.toc a').forEach(function(a){if(!document.querySelector(a.getAttribute('href'))){a.href='#p13';var pg=a.querySelector('.pg');if(pg)pg.textContent='在每題下方';}});
+ document.querySelectorAll('.toc a').forEach(function(a){if(!document.querySelector(a.getAttribute('href'))){a.href='#p13';var pg=a.querySelector('.pg');if(pg)pg.textContent='答錯會顯示';}});
+ if(lastQ)Study.summary(lastQ.closest('section'));
  // wrap tables
  document.querySelectorAll('table').forEach(function(t){if(t.closest('.tw'))return;var w=document.createElement('div');w.className='tw';t.parentNode.insertBefore(w,t);w.appendChild(t);});
- // score
- var KEY='bio-nt-v1',st={};try{st=JSON.parse(localStorage.getItem(KEY))||{};}catch(e){}
- var quizPages=[].slice.call(document.querySelectorAll('section.page')).filter(function(p){return p.querySelector('details.reveal');});
- var last=quizPages[quizPages.length-1];
- var r=document.createElement('div');r.className='result';r.innerHTML='<span id="scoretxt"></span><button type="button" id="reset">重來</button>';last.appendChild(r);
- function render(){var ok=0,t=0;Object.keys(st).forEach(function(k){t++;if(st[k])ok++;});
-   document.getElementById('scoretxt').textContent='答對 '+ok+'／'+t+' 題（共 30 題）';
-   document.querySelectorAll('.score button').forEach(function(b){var v=st[b.dataset.i];b.classList.toggle('on',v!==undefined&&String(+v)===b.dataset.v);});}
- function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}}
- document.addEventListener('click',function(e){var b=e.target.closest('.score button');if(b){st[b.dataset.i]=b.dataset.v==='1';save();render();return;}
-   if(e.target.id==='reset'){st={};save();document.querySelectorAll('details.reveal').forEach(function(d){d.open=false;});render();}});
- render();
+ // flashcards
+ Study.cards(document.getElementById('fc'),{id:'bio-nt',aLabel:'名詞',bLabel:'意思',cards:[
+  ['葉綠體','進行光合作用的構造，含葉綠素'],['氣孔','兩個保衛細胞圍成的開口；氣體進出、水蒸氣散失'],['保衛細胞','控制氣孔開閉；吸水膨脹時氣孔打開，含葉綠體'],
+  ['柵狀組織','排列緊密、葉綠體最多，光合作用主要場所'],['海綿組織','排列疏鬆、空隙多，利於氣體流通'],
+  ['酵素','大多由蛋白質構成的生物催化劑，可重複使用'],['專一性','一種酵素只作用於特定物質'],['碘液','檢驗澱粉，有澱粉變藍黑色'],['本氏液','檢驗葡萄糖、麥芽糖，需隔水加熱，變黃／橙／磚紅'],
+  ['膽汁','肝臟製造、膽囊儲存；不含酵素，乳化脂肪'],['乳化','把大脂肪球打散成小脂肪滴，增加表面積（物理性消化）'],['小腸絨毛','增加吸收的表面積'],['乳糜管','絨毛中央的管子，吸收脂肪酸和甘油'],
+  ['木質部','運送水和礦物質，由下往上'],['韌皮部','運送養分（醣類），上下雙向'],['形成層','雙子葉植物莖中，使莖長粗'],['蒸散作用','水以水蒸氣從氣孔散失；產生拉力、降低葉溫'],
+  ['肺循環','右心室 → 肺動脈 → 肺 → 肺靜脈 → 左心房'],['體循環','左心室 → 主動脈 → 全身 → 大靜脈 → 右心房'],['肺動脈','從右心室送缺氧血到肺'],['肺靜脈','把充氧血從肺送回左心房'],
+  ['紅血球','無細胞核、數量最多，含血紅素運送氧氣'],['白血球','有細胞核、數量最少，吞噬病原體'],['血小板','細胞碎片、最小，幫助凝血'],['微血管','管壁只有一層細胞，物質交換的場所']
+ ]});
 })();
 </script>
 </body>
