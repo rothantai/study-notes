@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 
 MIN_QUIZ = 3
-MIN_CARDS = 1
+MIN_CARDS = 0  # 字卡功能已移除；資料中有 cards 也會一併檢查
 MIN_POINTS = 3
 
 
@@ -99,8 +99,8 @@ def main(path):
 
     print(f"{data.get('title')}（{path}）")
     for name, su, sc, sq in rows:
-        print(f"  {name}: {su} 個單元、{sc} 張字卡、{sq} 題")
-    print(f"  合計: {total['units']} 個單元、{total['cards']} 張字卡、{total['quiz']} 題")
+        print(f"  {name}: {su} 個單元、{sq} 題")
+    print(f"  合計: {total['units']} 個單元、{total['quiz']} 題")
     for m in warns:
         print("  提醒:", m)
     if errors:

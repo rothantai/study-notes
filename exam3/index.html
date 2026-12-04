@@ -6,12 +6,12 @@
 <meta name="theme-color" content="#7b4fb0">
 <title>國一上 第三次段考複習</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/phone.css?v=20261204d">
-<link rel="stylesheet" href="../assets/study.css?v=20261204d">
+<link rel="stylesheet" href="../assets/phone.css?v=20261204e">
+<link rel="stylesheet" href="../assets/study.css?v=20261204e">
 <style>
 html{scroll-padding-top:110px}
 [hidden]{display:none!important}
-.notice{max-width:800px;margin:0 auto;padding:0 16px 6px;font-size:12.5px;color:#a92d26;font-weight:700}
+.notice{max-width:800px;margin:0 auto;padding:8px 16px 6px;font-size:12.5px;color:#a92d26;font-weight:700}
 .chips{max-width:800px;margin:0 auto;display:flex;gap:6px;overflow-x:auto;padding:2px 16px 6px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
 .chips button{flex:none;font:inherit;font-size:14px;font-weight:700;padding:3px 12px;border-radius:999px;background:#f1f4f7;color:#333;border:1px solid #dde3e9;cursor:pointer;white-space:nowrap}
@@ -27,20 +27,6 @@ html{scroll-padding-top:110px}
 .pts li{margin:6px 0;line-height:1.75}
 .ubar{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 6px}
 .ubar button{font:inherit;font-size:12.5px;font-weight:700;padding:2px 10px;border-radius:8px;border:1.3px solid #c9d1da;background:#fff;color:#3d4a57;cursor:pointer}
-.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-@media (max-width:420px){.tiles{grid-template-columns:1fr}}
-.tile{border-radius:12px;border:1.5px solid #bcd0f3;background:#fff;padding:10px;cursor:pointer;min-height:92px;display:flex;flex-direction:column;justify-content:center;text-align:center;-webkit-tap-highlight-color:transparent}
-.tile .f{font-weight:900;font-size:16px}
-.tile .b{display:none;font-size:14.5px;font-weight:700;color:#1c4c9c}
-.tile.flip{background:#e8f0fc;border-color:#2b6cd4}
-.tile.flip .f{display:none}.tile.flip .b{display:block}
-.tile small{font-size:11.5px;color:#9aa5b1;margin-top:4px}
-.tile .rate{display:none;gap:6px;margin-top:8px}
-.tile.flip .rate{display:flex}
-.tile .rate button{flex:1;font:inherit;font-size:12.5px;font-weight:700;padding:4px;border-radius:8px;cursor:pointer;border:1.5px solid}
-.tile .rate .no{background:#fff1e2;border-color:#e8892b;color:#b4600f}
-.tile .rate .yes{background:#e8f6ee;border-color:#2e9b57;color:#1f7040}
-.tile.st-learning{border-left:5px solid #e8892b}.tile.st-known{border-left:5px solid #2e9b57}
 body.speed .u-more{display:none}
 body.speed section.card{padding-bottom:10px}
 .err{background:#fdeeed;border:1.5px solid #f0a8a3;border-radius:12px;padding:12px}
@@ -58,29 +44,23 @@ body.speed section.card{padding-bottom:10px}
   <div class="chips" id="subj" style="padding-top:8px"></div>
 </header>
 <div class="filters">
-  <div class="notice" id="notice" style="padding-top:8px"></div>
+  <div class="notice" id="notice"></div>
   <div class="chips sub" id="chap"></div>
   <div class="chips sub" id="unit"></div>
   <div class="tools">
     <button type="button" id="speed">考前速覽</button>
     <button type="button" id="maskall">重點全部顯示</button>
-    <a href="#cards" style="font-size:13px;font-weight:700;align-self:center;margin-left:auto">字卡練習 ↓</a>
   </div>
 </div>
 
 <main>
   <div id="units"><p class="empty">載入中…</p></div>
-  <section class="card c2" id="cards">
-    <div class="sh"><span class="num">字卡</span><h2>字卡練習（目前篩選範圍）</h2></div>
-    <p class="small">依上方選的科目／章節／單元組成一副牌。按「還不熟」的卡片會出現在錯題本的「字卡還不熟」。</p>
-    <div id="fcwrap"></div>
-  </section>
 </main>
 
-<script src="../assets/study.js?v=20261204d"></script>
+<script src="../assets/study.js?v=20261204e"></script>
 <script>
 (function(){
-  var DATA_URL='../data/exam3-g7a.json?v=1';
+  var DATA_URL='../data/exam3-g7a.json?v=2';
   var PAGE_URL='exam3/index.html';
   function fr(s){return String(s).replace(/\[\[([^\]\/]+)\/([^\]]+)\]\]/g,'<span class="fr"><span>$1</span><span>$2</span></span>');}
   function rich(s){return Study.maskify(fr(s));}
@@ -98,7 +78,6 @@ body.speed section.card{padding-bottom:10px}
     document.getElementById('notice').textContent='※ '+d.notice+'（資料更新：'+d.updated+'）';
     var host=document.getElementById('units');host.innerHTML='';
     d.subjects.forEach(function(sub){
-      Study.registerDeck('exam3-'+sub.id,'段考 '+sub.name+' 字卡',PAGE_URL+'#'+sub.id,'exam3:'+sub.id+'-');
       sub.chapters.forEach(function(ch){
         var h=document.createElement('div');h.className='ch-head';h.style.setProperty('--c',sub.color);h.dataset.s=sub.id;h.dataset.c=ch.id;
         h.innerHTML='<i>'+sub.name+'</i>'+(sub.publisher?sub.publisher+'・':'')+ch.name;host.appendChild(h);
@@ -111,7 +90,7 @@ body.speed section.card{padding-bottom:10px}
     route();
     window.addEventListener('hashchange',route);
   }
-  // 網址 # 可以是科目（#sci）、章節（#sci-c6）或單元（#sci-6-3）
+  // 網址 # 可以是科目（#hist）、章節（#sci-c6）或單元（#sci-6-3）
   function route(){
     var h=decodeURIComponent(location.hash.slice(1));
     var hit=units.filter(function(x){return x.u.id===h;})[0];
@@ -134,12 +113,7 @@ body.speed section.card{padding-bottom:10px}
       '<div class="ubar"><button type="button" data-unmask>本單元全部顯示</button></div>'+
       '<ul class="pts">'+u.points.map(function(p){return '<li>'+rich(p)+'</li>';}).join('')+'</ul>';
     if(u.traps&&u.traps.length)html+='<div class="warn small" style="margin-top:8px"><span class="tag">易錯</span>'+u.traps.map(rich).join('<br>')+'</div>';
-    html+='<div class="u-more">';
-    if(u.cards&&u.cards.length)html+='<h3>字卡</h3><div class="tiles">'+u.cards.map(function(c){
-      var k='exam3:'+u.id+':'+c.id;
-      return '<div class="tile" data-k="'+k+'" tabindex="0" role="button"><div class="f">'+fr(c.front)+'</div><div class="b">'+fr(c.back)+'</div><small>點一下翻面</small>'+
-        '<div class="rate"><button type="button" class="no">還不熟</button><button type="button" class="yes">會了</button></div></div>';}).join('')+'</div>';
-    html+='<h3>隨堂快問快答</h3><div class="uq"></div><button class="done-btn" data-id="'+u.id+'" aria-pressed="false">我懂了</button></div>';
+    html+='<div class="u-more"><h3>隨堂快問快答</h3><div class="uq"></div><button class="done-btn" data-id="'+u.id+'" aria-pressed="false">我已完成</button></div>';
     s.innerHTML=html;
     Study.quiz(s.querySelector('.uq'),u.quiz.map(function(q){
       var why=null;if(q.why){why={};Object.keys(q.why).forEach(function(k){why[k]=fr(q.why[k]);});}
@@ -148,23 +122,14 @@ body.speed section.card{padding-bottom:10px}
         sec:u.id,secName:u.code+' '+u.title,page:'exam3-'+sub.id,pageTitle:'段考 '+sub.name,url:PAGE_URL,subject:sub.id,
         inputmode:q.opts?null:'numeric'};
     }),{mini:true});
-    paintTiles(s);
     return s;
   }
 
-  function paintTiles(root){
-    var S=Study.data();
-    root.querySelectorAll('.tile').forEach(function(t){var st=S.cards[t.dataset.k];t.classList.toggle('st-learning',st==='learning');t.classList.toggle('st-known',st==='known');});
-  }
   document.addEventListener('click',function(e){
     var um=e.target.closest('[data-unmask]');
     if(um){var sec=um.closest('section');var on=!sec.classList.contains('unmasked');sec.classList.toggle('unmasked',on);um.textContent=on?'本單元重新遮住':'本單元全部顯示';
-      if(!on)sec.querySelectorAll('.mask.show').forEach(function(m){m.classList.remove('show');});return;}
-    var rb=e.target.closest('.tile .rate button');
-    if(rb){var t=rb.closest('.tile');var S=Study.data();S.cards[t.dataset.k]=rb.classList.contains('yes')?'known':'learning';Study.save();t.classList.remove('flip');paintTiles(t.parentNode);e.stopPropagation();return;}
-    var tile=e.target.closest('.tile');if(tile){tile.classList.toggle('flip');}
+      if(!on)sec.querySelectorAll('.mask.show').forEach(function(m){m.classList.remove('show');});}
   });
-  document.addEventListener('keydown',function(e){var t=e.target.closest&&e.target.closest('.tile');if(t&&(e.key==='Enter'||e.key===' ')&&e.target===t){e.preventDefault();t.classList.toggle('flip');}});
 
   function chipRow(id,items,cur,key){
     var row=document.getElementById(id);row.innerHTML='';row.hidden=!items.length;
@@ -177,7 +142,9 @@ body.speed section.card{padding-bottom:10px}
   function renderChips(){
     chipRow('subj',[{id:'',name:'全部科目'}].concat(D.subjects.map(function(s){return {id:s.id,name:s.name+'（'+s.publisher+'）',color:s.color};})),filt.s,'s');
     var sub=D.subjects.filter(function(s){return s.id===filt.s;})[0];
-    chipRow('chap',sub?[{id:'',name:'全部章節',color:sub.color}].concat(sub.chapters.map(function(c){return {id:c.id,name:c.name,color:sub.color};})):[],filt.c,'c');
+    // 只有一個章節的科目（歷史、地理、公民）不用再選章節
+    if(sub&&sub.chapters.length===1)filt.c=sub.chapters[0].id;
+    chipRow('chap',sub&&sub.chapters.length>1?[{id:'',name:'全部章節',color:sub.color}].concat(sub.chapters.map(function(c){return {id:c.id,name:c.name,color:sub.color};})):[],filt.c,'c');
     var ch=sub&&sub.chapters.filter(function(c){return c.id===filt.c;})[0];
     chipRow('unit',ch?[{id:'',name:'全部單元',color:sub.color}].concat(ch.units.map(function(u){return {id:u.id,name:u.code+' '+u.title,color:sub.color};})):[],filt.u,'u');
   }
@@ -185,11 +152,9 @@ body.speed section.card{padding-bottom:10px}
   function apply(){
     units.forEach(function(x){document.getElementById(x.u.id).hidden=!inRange(x);});
     document.querySelectorAll('.ch-head').forEach(function(h){h.hidden=!units.some(function(x){return inRange(x)&&x.c.id===h.dataset.c;});});
-    var hash=filt.u||filt.c||filt.s||'';try{history.replaceState(null,'',hash?'#'+hash:location.pathname);}catch(e){}
-    // 字卡：目前範圍
-    var wrap=document.getElementById('fcwrap');wrap.innerHTML='';var box=document.createElement('div');wrap.appendChild(box);
-    var cards=[];units.filter(inRange).forEach(function(x){(x.u.cards||[]).forEach(function(c){cards.push({key:'exam3:'+x.u.id+':'+c.id,front:fr(c.front),back:fr(c.back)});});});
-    if(cards.length)Study.cards(box,{id:'exam3-range',aLabel:'名詞',bLabel:'說明',cards:cards});else box.innerHTML='<p class="empty">這個範圍沒有字卡。</p>';
+    var sub=D.subjects.filter(function(s){return s.id===filt.s;})[0];
+    var hash=filt.u||(sub&&sub.chapters.length>1?filt.c:'')||filt.s||'';
+    try{history.replaceState(null,'',hash?'#'+hash:location.pathname);}catch(e){}
   }
   document.getElementById('speed').addEventListener('click',function(){var on=document.body.classList.toggle('speed');this.classList.toggle('on',on);this.textContent=on?'回到完整模式':'考前速覽';});
   document.getElementById('maskall').addEventListener('click',function(){var on=document.body.classList.toggle('unmasked');this.classList.toggle('on',on);this.textContent=on?'重點全部遮住':'重點全部顯示';

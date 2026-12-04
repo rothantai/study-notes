@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#d8433b">
 <title>我的錯題本</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/phone.css?v=20261204d">
-<link rel="stylesheet" href="assets/study.css?v=20261204d">
+<link rel="stylesheet" href="assets/phone.css?v=20261204e">
+<link rel="stylesheet" href="assets/study.css?v=20261204e">
 <style>
 .tabs{display:flex;gap:6px;overflow-x:auto;padding:6px 16px 8px;max-width:800px;margin:0 auto;scrollbar-width:none}
 .tabs button{flex:none;font:inherit;font-size:14px;font-weight:700;padding:4px 12px;border-radius:999px;background:#f1f4f7;color:#333;border:1px solid #dde3e9;cursor:pointer}
@@ -31,32 +31,32 @@
 <body>
 <header class="top">
   <div class="row"><a class="home" href="index.html">← 首頁</a><h1>我的錯題本</h1><span class="prog" id="sumtxt"></span></div>
-  <div class="tabs" id="tabs"><button type="button" data-t="todo" class="on">待訂正</button><button type="button" data-t="done">已訂正</button><button type="button" data-t="marks">標記的段落</button><button type="button" data-t="cards">字卡還不熟</button></div>
+  <div class="tabs" id="tabs"><button type="button" data-t="todo" class="on">待訂正</button><button type="button" data-t="done">已訂正</button><button type="button" data-t="marks">標記的單元</button></div>
 </header>
 <main>
-  <div class="filter" id="filter"><button type="button" data-f="" class="on">全部</button><button type="button" data-f="math">數學</button><button type="button" data-f="sci">自然</button><button type="button" data-f="soc">社會</button></div>
+  <div class="filter" id="filter"><button type="button" data-f="" class="on">全部</button><button type="button" data-f="math">數學</button><button type="button" data-f="sci">自然</button><button type="button" data-f="hist">歷史</button><button type="button" data-f="geo">地理</button><button type="button" data-f="civ">公民</button></div>
   <div id="list"></div>
   <p class="hint" style="text-align:center;margin-top:16px">錯題和標記只存在這支手機的瀏覽器裡，換手機或清除瀏覽資料就會不見。</p>
 </main>
-<script src="assets/study.js?v=20261204d"></script>
+<script src="assets/study.js?v=20261204e"></script>
 <script>
 (function(){
   Study.init({id:'review',title:'錯題本',url:'review.html'});
   var S=Study.data(), tab='todo', filt='';
-  // 舊的三副牌沒有登記資料，先寫在這裡；新的牌組會由各頁自動登記到 S.decks
-  var DECKS={'math-ch2':{title:'數學 第2章 名詞與公式',url:'math/ch2-fractions.html#cards',prefix:'math-ch2:'},'bio-nt':{title:'自然 營養與運輸 名詞',url:'bio/nutrition-transport.html#cards',prefix:'bio-nt:'},'bio-mistakes':{title:'自然 易錯說法',url:'bio/common-mistakes.html#cards',prefix:'bio-mistakes:'}};
-  Object.keys(S.decks||{}).forEach(function(id){DECKS[id]=S.decks[id];});
+  // 只顯示段考頁面的紀錄（頁面 id 以 exam 開頭）
+  function isExam(k){return /^exam\d+[-:]/.test(k);}
+  function wrongKeys(){return Object.keys(S.wrong).filter(isExam);}
+  function markKeys(){return Object.keys(S.marks).filter(isExam);}
   function subj(r){return r.subject||Study.subjectOf(r.page);}
   var list=document.getElementById('list');
   function ago(t){var d=Math.round((Date.now()-t)/86400000);return d<=0?'今天':d+' 天前';}
-  function counts(){var todo=0,done=0;Object.keys(S.wrong).forEach(function(k){if(S.wrong[k].fixed)done++;else todo++;});
+  function counts(){var todo=0,done=0;wrongKeys().forEach(function(k){if(S.wrong[k].fixed)done++;else todo++;});
     document.getElementById('sumtxt').textContent='待訂正 '+todo+' 題';
-    var b=document.querySelectorAll('#tabs button');b[0].textContent='待訂正 '+todo;b[1].textContent='已訂正 '+done;b[2].textContent='標記 '+Object.keys(S.marks).length;}
+    var b=document.querySelectorAll('#tabs button');b[0].textContent='待訂正 '+todo;b[1].textContent='已訂正 '+done;b[2].textContent='標記 '+markKeys().length;}
   function render(){
     counts();list.innerHTML='';
-    document.getElementById('filter').hidden=(tab==='cards');
     if(tab==='todo'||tab==='done'){
-      var keys=Object.keys(S.wrong).filter(function(k){var w=S.wrong[k];return (tab==='done')===!!w.fixed&&(!filt||subj(w)===filt);})
+      var keys=wrongKeys().filter(function(k){var w=S.wrong[k];return (tab==='done')===!!w.fixed&&(!filt||subj(w)===filt);})
         .sort(function(a,b){return S.wrong[b].time-S.wrong[a].time;});
       if(!keys.length){list.innerHTML='<div class="empty">'+(tab==='todo'?'目前沒有待訂正的題目。<br>在各單元做「快問快答」，答錯的題目會自動出現在這裡。':'還沒有已訂正的題目。<br>在「待訂正」裡重新答對，就會移到這裡。')+'</div>';return;}
       if(tab==='done'){var clr=document.createElement('div');clr.className='rec-acts';clr.style.marginBottom='10px';clr.innerHTML='<button type="button" id="clearDone">清除所有已訂正</button>';list.appendChild(clr);}
@@ -66,23 +66,16 @@
         card.innerHTML='<div class="rec-meta"><span class="pg">'+w.title+'</span><span>'+(w.secName||'')+'</span>'+(w.count>0?'<span class="cnt">錯 '+w.count+' 次</span>':'')+(w.fixed?'<span class="fixed">已訂正</span>':'')+'<span>'+ago(w.time)+'</span></div>'+
           '<div class="sq-h"><span class="qn">?</span><div class="sq-q">'+w.q+'</div></div>';
         list.appendChild(card);
-        if(w.fig){var p=document.createElement('div');p.className='rec-acts';p.innerHTML='<a href="'+w.qurl+'">這題有圖或表格 → 回原題作答</a>';card.appendChild(p);}
-        else Study.attach(card,{id:w.id,page:w.page,pageTitle:w.title,url:base,sec:sec,secName:w.secName,q:w.q,opts:w.opts,ans:w.ans,hint:w.hint,why:w.why,explain:w.explain},{review:true,onChange:counts});
+        Study.attach(card,{id:w.id,page:w.page,pageTitle:w.title,url:base,sec:sec,secName:w.secName,q:w.q,opts:w.opts,ans:w.ans,hint:w.hint,why:w.why,explain:w.explain,subject:w.subject},{review:true,onChange:counts});
         var acts=document.createElement('div');acts.className='rec-acts';
-        acts.innerHTML='<a href="'+w.url+'">回到筆記：'+(w.secName||'對應段落')+'</a><button type="button" data-del="'+k+'">從錯題本刪除</button>';
+        acts.innerHTML='<a href="'+w.url+'">回到重點：'+(w.secName||'對應單元')+'</a><button type="button" data-del="'+k+'">從錯題本刪除</button>';
         card.appendChild(acts);
       });
-    } else if(tab==='marks'){
-      var mk=Object.keys(S.marks).filter(function(k){return !filt||subj(S.marks[k])===filt;}).sort(function(a,b){return S.marks[b].time-S.marks[a].time;});
-      if(!mk.length){list.innerHTML='<div class="empty">還沒有標記的段落。<br>在筆記段落標題旁按「☆ 標記再複習」就會出現在這裡。</div>';return;}
+    } else {
+      var mk=markKeys().filter(function(k){return !filt||subj(S.marks[k])===filt;}).sort(function(a,b){return S.marks[b].time-S.marks[a].time;});
+      if(!mk.length){list.innerHTML='<div class="empty">還沒有標記的單元。<br>在單元標題旁按「☆ 標記再複習」就會出現在這裡。</div>';return;}
       mk.forEach(function(k){var m=S.marks[k],d=document.createElement('div');d.className='mk';
         d.innerHTML='<a href="'+m.url+'"><b>'+m.label+'</b><span>'+m.title+'・'+ago(m.time)+'</span></a><button type="button" data-unmark="'+k+'">取消</button>';list.appendChild(d);});
-    } else {
-      var any=false;
-      Object.keys(DECKS).forEach(function(id){var l=0,k=0;Object.keys(S.cards).forEach(function(c){if(c.indexOf(DECKS[id].prefix)===0){if(S.cards[c]==='learning')l++;else k++;}});
-        if(!l&&!k)return;any=true;var d=document.createElement('div');d.className='mk';d.style.borderLeftColor=l?'#e8892b':'#2e9b57';
-        d.innerHTML='<a href="'+DECKS[id].url+'"><b>'+DECKS[id].title+'</b><span>還不熟 '+l+' 張・會了 '+k+' 張 → 去練「只練還不熟」</span></a>';list.appendChild(d);});
-      if(!any)list.innerHTML='<div class="empty">還沒有練過字卡。<br>各單元的「字卡」區塊可以翻卡練習。</div>';
     }
   }
   document.getElementById('tabs').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;tab=b.dataset.t;[].forEach.call(this.children,function(x){x.classList.toggle('on',x===b);});render();});
@@ -90,10 +83,9 @@
   list.addEventListener('click',function(e){
     var d=e.target.closest('[data-del]');if(d&&confirm('從錯題本刪除這一題？')){delete S.wrong[d.dataset.del];Study.save();render();return;}
     var u=e.target.closest('[data-unmark]');if(u){delete S.marks[u.dataset.unmark];Study.save();render();return;}
-    if(e.target.id==='clearDone'&&confirm('清除所有已訂正的題目？')){Object.keys(S.wrong).forEach(function(k){if(S.wrong[k].fixed)delete S.wrong[k];});Study.save();render();}
+    if(e.target.id==='clearDone'&&confirm('清除所有已訂正的題目？')){wrongKeys().forEach(function(k){if(S.wrong[k].fixed)delete S.wrong[k];});Study.save();render();}
   });
   render();
 })();
-</script>
-</body>
+</script></body>
 </html>
