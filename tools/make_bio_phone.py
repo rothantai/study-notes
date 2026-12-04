@@ -148,7 +148,7 @@ js = r"""
 """
 
 h = h.replace('<meta name="viewport"', '<meta name="viewport"', 1)
-h = h.replace('</head>', css + '<link rel="stylesheet" href="../assets/study.css?v=20261204b">\n</head>', 1)
+h = h.replace('</head>', css + '<link rel="stylesheet" href="../assets/study.css?v=20261204d">\n</head>', 1)
 fc = r"""
 <section class="page" data-extra id="cards" style="--c:var(--b)">
   <div class="ph"><div class="num">卡</div><h1>名詞字卡</h1><div class="sub">點卡片翻面；按「會了」或「還不熟」<br>可以只重刷還不熟的卡片</div></div>
@@ -158,7 +158,7 @@ fc = r"""
 marker = '<!-- ================= P13 QUIZ 1 ================= -->'
 assert marker in h
 h = h.replace(marker, fc + marker, 1)
-js = js.replace('<script>\n(function(){', '<script src="../assets/study.js?v=20261204b"></script>\n<script>\n(function(){', 1)
+js = js.replace('<script>\n(function(){', '<script src="../assets/study.js?v=20261204d"></script>\n<script>\n(function(){', 1)
 h = h.replace('<body>\n', '<body>\n' + top, 1)
 h = h.replace('<title>營養與運輸複習講義</title>', '<title>營養與運輸｜圖解複習</title>', 1)
 i = h.rfind('</body>')

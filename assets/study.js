@@ -14,10 +14,10 @@
     return String(s).replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); })
       .replace(/[－−]/g, '-').replace(/[＋]/g, '+').replace(/[：]/g, ':').replace(/[\s，,。公分cm分鐘]/gi, '').toLowerCase();
   }
-  function jump(hash) {
+  function jump(hash, instant) {
     var t = document.querySelector(hash);
     if (!t) return;
-    t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    t.scrollIntoView({ behavior: instant ? 'auto' : 'smooth', block: 'start' });
     t.classList.remove('flash'); void t.offsetWidth; t.classList.add('flash');
     try { history.replaceState(null, '', hash); } catch (e) {}
   }
@@ -51,12 +51,32 @@
       function paint() { var on = !!S.marks[k]; b.classList.toggle('on', on); b.textContent = on ? '★ 已標記' : '☆ 標記再複習'; }
       b.addEventListener('click', function () {
         if (S.marks[k]) delete S.marks[k];
-        else S.marks[k] = { page: PAGE.id, title: PAGE.title, url: PAGE.url + '#' + it.id, label: it.label, time: Date.now() };
+        else S.marks[k] = { page: PAGE.id, title: it.title || PAGE.title, url: PAGE.url + '#' + it.id, label: it.label, subject: it.subject || PAGE.subject || subjectOf(PAGE.id), time: Date.now() };
         save(); paint();
       });
       paint(); it.host.appendChild(b);
     });
   }
+
+  /* 科目：math / sci / soc。舊紀錄沒有 subject 欄位時，依頁面 id 推斷 */
+  function subjectOf(page) {
+    page = page || '';
+    if (page.indexOf('math') === 0 || page.indexOf('exam3-math') === 0) return 'math';
+    if (page.indexOf('bio') === 0 || page.indexOf('exam3-sci') === 0) return 'sci';
+    if (page.indexOf('exam3-soc') === 0) return 'soc';
+    return '';
+  }
+
+  /* ---------- 重點遮罩：{{關鍵字}} → 點一下才顯示 ---------- */
+  function maskify(html) {
+    return String(html).replace(/\{\{([\s\S]+?)\}\}/g, '<span class="mask" tabindex="0" role="button" aria-label="點一下顯示">$1</span>');
+  }
+  document.addEventListener('click', function (e) {
+    var m = e.target.closest && e.target.closest('.mask'); if (m) m.classList.toggle('show');
+  });
+  document.addEventListener('keydown', function (e) {
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('mask')) { e.preventDefault(); e.target.classList.toggle('show'); }
+  });
 
   /* ---------- 快問快答 ---------- */
   var stats = { total: 0, first: {}, list: [] };
@@ -65,6 +85,7 @@
   function recordWrong(q) {
     var k = wrongKey(q), w = S.wrong[k] || { count: 0 };
     w.page = q.page || PAGE.id; w.title = q.pageTitle || PAGE.title; w.id = q.id;
+    w.subject = q.subject || w.subject || PAGE.subject || subjectOf(w.page);
     w.url = (q.url || PAGE.url) + '#' + (q.sec || ''); w.qurl = (q.url || PAGE.url) + '#q-' + q.id;
     w.secName = q.secName || ''; w.q = q.qText || q.q; w.opts = q.opts || null; w.ans = q.ans;
     w.hint = q.hint || ''; w.why = q.why || null; w.explain = q.explain || ''; w.fig = !!q.fig;
@@ -197,10 +218,22 @@
   }
 
   /* ---------- 翻轉字卡 ---------- */
+  // 讓錯題本能列出這副牌：prefix 是字卡紀錄鍵的開頭
+  function registerDeck(id, title, url, prefix) {
+    S.decks = S.decks || {};
+    var d = { title: title, url: url || PAGE.url + '#cards', prefix: prefix || id + ':' };
+    var old = S.decks[id];
+    if (!old || old.title !== d.title || old.url !== d.url || old.prefix !== d.prefix) { S.decks[id] = d; save(); }
+  }
   function cards(container, deck) {
-    // deck: {id, aLabel, bLabel, cards: [[a, b], ...]}
+    // deck: {id, aLabel, bLabel, title?, url?, cards: [[a, b], ...] 或 [{id|key, front, back}, ...]}
     var dir = 0, onlyLearning = false, order = [], pos = 0, flipped = false;
-    function state(i) { return S.cards[deck.id + ':' + i]; }
+    var items = deck.cards.map(function (c, i) {
+      if (Array.isArray(c)) return { k: deck.id + ':' + i, a: c[0], b: c[1] };
+      return { k: c.key || (deck.id + ':' + (c.id != null ? c.id : i)), a: c.front, b: c.back };
+    });
+    if (deck.title) registerDeck(deck.id, deck.title, deck.url, deck.prefix);
+    function state(i) { return S.cards[items[i].k]; }
     container.innerHTML =
       '<div class="fc-bar"><div class="fc-seg" role="group"><button type="button" data-d="0" class="on">看' + deck.aLabel + '想' + deck.bLabel + '</button><button type="button" data-d="1">看' + deck.bLabel + '想' + deck.aLabel + '</button></div>' +
       '<div class="fc-seg" role="group"><button type="button" data-f="0" class="on">全部</button><button type="button" data-f="1">只練還不熟</button></div></div>' +
@@ -230,16 +263,16 @@
         return;
       }
       q('.fc-card').hidden = q('.fc-acts').hidden = q('.fc-pos').hidden = false; end.hidden = true;
-      var c = deck.cards[order[pos]];
-      q('.fc-front').innerHTML = '<small>' + (dir ? deck.bLabel : deck.aLabel) + '</small><div>' + (dir ? c[1] : c[0]) + '</div><em>點一下翻面</em>';
-      q('.fc-back').innerHTML = '<small>' + (dir ? deck.aLabel : deck.bLabel) + '</small><div>' + (dir ? c[0] : c[1]) + '</div>';
+      var c = items[order[pos]];
+      q('.fc-front').innerHTML = '<small>' + (dir ? deck.bLabel : deck.aLabel) + '</small><div>' + (dir ? c.b : c.a) + '</div><em>點一下翻面</em>';
+      q('.fc-back').innerHTML = '<small>' + (dir ? deck.aLabel : deck.bLabel) + '</small><div>' + (dir ? c.a : c.b) + '</div>';
       var s = state(order[pos]);
       q('.fc-pos').textContent = '第 ' + (pos + 1) + '／' + order.length + ' 張' + (s === 'learning' ? '（上次：還不熟）' : s === 'known' ? '（上次：會了）' : '');
     }
     function flip() { flipped = !flipped; q('.fc-card').classList.toggle('flip', flipped); }
     q('.fc-card').addEventListener('click', flip);
     q('.fc-card').addEventListener('keydown', function (e) { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); flip(); } });
-    function rate(v) { S.cards[deck.id + ':' + order[pos]] = v; save(); pos++; show(); }
+    function rate(v) { S.cards[items[order[pos]].k] = v; save(); pos++; show(); }
     q('.fc-yes').addEventListener('click', function () { rate('known'); });
     q('.fc-no').addEventListener('click', function () { rate('learning'); });
     container.addEventListener('click', function (e) {
@@ -254,6 +287,7 @@
   global.Study = {
     init: function (p) { PAGE = p; },
     doneButtons: doneButtons, markSections: markSections, quiz: quiz, attach: attach, summary: summary, mini: mini,
-    cards: cards, jump: jump, data: function () { return S; }, save: save
+    cards: cards, registerDeck: registerDeck, maskify: maskify, subjectOf: subjectOf,
+    jump: jump, data: function () { return S; }, save: save
   };
 })(window);

@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#d8433b">
 <title>我的錯題本</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/phone.css?v=20261204b">
-<link rel="stylesheet" href="assets/study.css?v=20261204b">
+<link rel="stylesheet" href="assets/phone.css?v=20261204d">
+<link rel="stylesheet" href="assets/study.css?v=20261204d">
 <style>
 .tabs{display:flex;gap:6px;overflow-x:auto;padding:6px 16px 8px;max-width:800px;margin:0 auto;scrollbar-width:none}
 .tabs button{flex:none;font:inherit;font-size:14px;font-weight:700;padding:4px 12px;border-radius:999px;background:#f1f4f7;color:#333;border:1px solid #dde3e9;cursor:pointer}
@@ -34,16 +34,19 @@
   <div class="tabs" id="tabs"><button type="button" data-t="todo" class="on">待訂正</button><button type="button" data-t="done">已訂正</button><button type="button" data-t="marks">標記的段落</button><button type="button" data-t="cards">字卡還不熟</button></div>
 </header>
 <main>
-  <div class="filter" id="filter"><button type="button" data-f="" class="on">全部</button><button type="button" data-f="math">數學</button><button type="button" data-f="bio">自然</button></div>
+  <div class="filter" id="filter"><button type="button" data-f="" class="on">全部</button><button type="button" data-f="math">數學</button><button type="button" data-f="sci">自然</button><button type="button" data-f="soc">社會</button></div>
   <div id="list"></div>
   <p class="hint" style="text-align:center;margin-top:16px">錯題和標記只存在這支手機的瀏覽器裡，換手機或清除瀏覽資料就會不見。</p>
 </main>
-<script src="assets/study.js?v=20261204b"></script>
+<script src="assets/study.js?v=20261204d"></script>
 <script>
 (function(){
   Study.init({id:'review',title:'錯題本',url:'review.html'});
   var S=Study.data(), tab='todo', filt='';
-  var DECKS={'math-ch2':['數學 第2章 名詞與公式','math/ch2-fractions.html#cards'],'bio-nt':['自然 營養與運輸 名詞','bio/nutrition-transport.html#cards'],'bio-mistakes':['自然 易錯說法','bio/common-mistakes.html#cards']};
+  // 舊的三副牌沒有登記資料，先寫在這裡；新的牌組會由各頁自動登記到 S.decks
+  var DECKS={'math-ch2':{title:'數學 第2章 名詞與公式',url:'math/ch2-fractions.html#cards',prefix:'math-ch2:'},'bio-nt':{title:'自然 營養與運輸 名詞',url:'bio/nutrition-transport.html#cards',prefix:'bio-nt:'},'bio-mistakes':{title:'自然 易錯說法',url:'bio/common-mistakes.html#cards',prefix:'bio-mistakes:'}};
+  Object.keys(S.decks||{}).forEach(function(id){DECKS[id]=S.decks[id];});
+  function subj(r){return r.subject||Study.subjectOf(r.page);}
   var list=document.getElementById('list');
   function ago(t){var d=Math.round((Date.now()-t)/86400000);return d<=0?'今天':d+' 天前';}
   function counts(){var todo=0,done=0;Object.keys(S.wrong).forEach(function(k){if(S.wrong[k].fixed)done++;else todo++;});
@@ -53,7 +56,7 @@
     counts();list.innerHTML='';
     document.getElementById('filter').hidden=(tab==='cards');
     if(tab==='todo'||tab==='done'){
-      var keys=Object.keys(S.wrong).filter(function(k){var w=S.wrong[k];return (tab==='done')===!!w.fixed&&(!filt||w.page.indexOf(filt)===0);})
+      var keys=Object.keys(S.wrong).filter(function(k){var w=S.wrong[k];return (tab==='done')===!!w.fixed&&(!filt||subj(w)===filt);})
         .sort(function(a,b){return S.wrong[b].time-S.wrong[a].time;});
       if(!keys.length){list.innerHTML='<div class="empty">'+(tab==='todo'?'目前沒有待訂正的題目。<br>在各單元做「快問快答」，答錯的題目會自動出現在這裡。':'還沒有已訂正的題目。<br>在「待訂正」裡重新答對，就會移到這裡。')+'</div>';return;}
       if(tab==='done'){var clr=document.createElement('div');clr.className='rec-acts';clr.style.marginBottom='10px';clr.innerHTML='<button type="button" id="clearDone">清除所有已訂正</button>';list.appendChild(clr);}
@@ -70,15 +73,15 @@
         card.appendChild(acts);
       });
     } else if(tab==='marks'){
-      var mk=Object.keys(S.marks).filter(function(k){return !filt||S.marks[k].page.indexOf(filt)===0;}).sort(function(a,b){return S.marks[b].time-S.marks[a].time;});
+      var mk=Object.keys(S.marks).filter(function(k){return !filt||subj(S.marks[k])===filt;}).sort(function(a,b){return S.marks[b].time-S.marks[a].time;});
       if(!mk.length){list.innerHTML='<div class="empty">還沒有標記的段落。<br>在筆記段落標題旁按「☆ 標記再複習」就會出現在這裡。</div>';return;}
       mk.forEach(function(k){var m=S.marks[k],d=document.createElement('div');d.className='mk';
         d.innerHTML='<a href="'+m.url+'"><b>'+m.label+'</b><span>'+m.title+'・'+ago(m.time)+'</span></a><button type="button" data-unmark="'+k+'">取消</button>';list.appendChild(d);});
     } else {
       var any=false;
-      Object.keys(DECKS).forEach(function(id){var l=0,k=0;Object.keys(S.cards).forEach(function(c){if(c.indexOf(id+':')===0){if(S.cards[c]==='learning')l++;else k++;}});
+      Object.keys(DECKS).forEach(function(id){var l=0,k=0;Object.keys(S.cards).forEach(function(c){if(c.indexOf(DECKS[id].prefix)===0){if(S.cards[c]==='learning')l++;else k++;}});
         if(!l&&!k)return;any=true;var d=document.createElement('div');d.className='mk';d.style.borderLeftColor=l?'#e8892b':'#2e9b57';
-        d.innerHTML='<a href="'+DECKS[id][1]+'"><b>'+DECKS[id][0]+'</b><span>還不熟 '+l+' 張・會了 '+k+' 張 → 去練「只練還不熟」</span></a>';list.appendChild(d);});
+        d.innerHTML='<a href="'+DECKS[id].url+'"><b>'+DECKS[id].title+'</b><span>還不熟 '+l+' 張・會了 '+k+' 張 → 去練「只練還不熟」</span></a>';list.appendChild(d);});
       if(!any)list.innerHTML='<div class="empty">還沒有練過字卡。<br>各單元的「字卡」區塊可以翻卡練習。</div>';
     }
   }
