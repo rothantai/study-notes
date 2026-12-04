@@ -101,11 +101,12 @@
     tools.appendChild(star);
     box.appendChild(area); box.appendChild(fb); box.appendChild(tools);
     paintStar();
-    if (!opt.review) { stats.total++; stats.list.push(q); }
+    var counted = !opt.review && !opt.mini;
+    if (counted) { stats.total++; stats.list.push(q); }
 
     function correct() {
       done = true;
-      if (!opt.review && stats.first[q.id] === undefined) stats.first[q.id] = true;
+      if (counted && stats.first[q.id] === undefined) stats.first[q.id] = true;
       if (tries > 0 || opt.review) markFixed(q);
       fb.hidden = false; fb.className = 'sq-fb ok';
       fb.innerHTML = '<b>✓ 答對了！</b>' + (q.explain ? '<div class="sq-exp">' + q.explain + '</div>' : '');
@@ -113,10 +114,10 @@
     }
     function wrong(pickText, idx) {
       tries++;
-      if (!opt.review && stats.first[q.id] === undefined) stats.first[q.id] = false;
+      if (counted && stats.first[q.id] === undefined) stats.first[q.id] = false;
       recordWrong(q);
       fb.hidden = false; fb.className = 'sq-fb ng';
-      var html = '<b>✗ 還不對' + (pickText ? '（你選了 ' + pickText + '）' : '') + '</b>';
+      var html = '<b>✗ 還不對' + (pickText ? '（你' + (isFill ? '填了 ' : '選了 ') + pickText + '）' : '') + '</b>';
       var hint = (q.why && idx != null && q.why[idx]) || q.hint;
       if (hint) html += '<div class="sq-hint"><span>解析提示</span>' + hint + '</div>';
       html += '<div class="sq-acts">';
@@ -169,13 +170,25 @@
       '<a class="sq-sum-link" href="' + rootHref() + 'review.html">我的錯題本 →</a>';
   }
   function rootHref() { var depth = (PAGE.url.match(/\//g) || []).length; return depth ? new Array(depth + 1).join('../') : ''; }
-  function quiz(container, list) {
+  function quiz(container, list, o) {
+    o = o || {};
     list.forEach(function (q, i) {
       var box = el('div', 'q-card');
       box.innerHTML = '<div class="sq-h"><span class="qn">' + (i + 1) + '</span><div class="sq-q">' + q.q + '</div></div>';
-      container.appendChild(box); attach(box, q);
+      container.appendChild(box); attach(box, q, { mini: o.mini });
     });
-    summary(container);
+    if (!o.mini) summary(container);
+  }
+  // 本節小測驗：放在段落最後（before 之前）。rows: [題目, 選項陣列或 null, 答案, 提示, 解析]
+  function mini(section, before, secName, rows) {
+    var wrap = el('div', 'mini');
+    wrap.innerHTML = '<div class="mini-h"><b>本節小測驗</b><span>' + rows.length + ' 題・答錯會提示，並放進錯題本</span></div>';
+    var box = el('div'); wrap.appendChild(box);
+    if (before && before.parentNode === section) section.insertBefore(wrap, before); else section.appendChild(wrap);
+    quiz(box, rows.map(function (r, i) {
+      return { id: 'm-' + section.id + '-' + (i + 1), q: r[0], opts: r[1] || null, ans: r[2], hint: r[3], explain: r[4],
+        sec: section.id, secName: secName, inputmode: r[1] ? null : 'numeric' };
+    }), { mini: true });
   }
   function summary(container) {
     summaryEl = el('div', 'sq-sum'); container.appendChild(summaryEl);
@@ -240,7 +253,7 @@
 
   global.Study = {
     init: function (p) { PAGE = p; },
-    doneButtons: doneButtons, markSections: markSections, quiz: quiz, attach: attach, summary: summary,
+    doneButtons: doneButtons, markSections: markSections, quiz: quiz, attach: attach, summary: summary, mini: mini,
     cards: cards, jump: jump, data: function () { return S; }, save: save
   };
 })(window);

@@ -39,6 +39,13 @@
 .sq-sum-link{display:inline-block;margin-top:6px;color:#ffe58a;font-weight:700;font-size:14px}
 @keyframes flashbg{0%{box-shadow:0 0 0 4px #f5c518}100%{box-shadow:0 0 0 0 rgba(245,197,24,0)}}
 .flash{animation:flashbg 2.2s ease-out}
+/* 本節小測驗 */
+.mini{margin-top:14px;padding:10px;border-radius:14px;background:#f4f6fb;border:1.5px dashed #bcd0f3}
+.mini-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;margin:0 2px 8px}
+.mini-h b{font-size:16px;color:#1c4c9c}
+.mini-h b::before{content:"✎ "}
+.mini-h span{font-size:12.5px;color:#5b6773}
+.mini .q-card:last-child{margin-bottom:0}
 /* 段落標記 */
 .mark-btn{margin-left:auto;flex:none;border:1.5px solid #e6c64a;background:#fff;color:#8a6d00;border-radius:999px;padding:2px 10px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
 .mark-btn.on{background:#f5c518;color:#4a3b00}
