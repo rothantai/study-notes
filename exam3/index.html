@@ -161,5 +161,6 @@ body.speed section.card{padding-bottom:10px}
     if(!on)document.querySelectorAll('.mask.show').forEach(function(m){m.classList.remove('show');});});
 })();
 </script>
+<script>if('serviceWorker' in navigator)addEventListener('load',function(){navigator.serviceWorker.register('../sw.js').catch(function(){});});</script>
 </body>
 </html>

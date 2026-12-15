@@ -68,5 +68,6 @@ h2{font-size:18px;margin:8px 0 10px;font-weight:900}
   Object.keys(w).forEach(function(k){if(k.indexOf('exam3-')===0&&!w[k].fixed)n++;});
   Object.keys(mk).forEach(function(k){if(k.indexOf('exam3:')===0)m++;});
   if(n||m)document.getElementById('revtxt').textContent='待訂正 '+n+' 題・標記 '+m+' 個單元';}catch(e){}})();
-</script></body>
+</script><script>if('serviceWorker' in navigator)addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});</script>
+</body>
 </html>
