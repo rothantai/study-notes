@@ -60,7 +60,7 @@ body.speed section.card{padding-bottom:10px}
 <script src="../assets/study.js?v=20261204e"></script>
 <script>
 (function(){
-  var DATA_URL='../data/exam3-g7a.json?v=2';
+  var DATA_URL='../data/exam3-g7a.json?v=3';
   var PAGE_URL='exam3/index.html';
   function fr(s){return String(s).replace(/\[\[([^\]\/]+)\/([^\]]+)\]\]/g,'<span class="fr"><span>$1</span><span>$2</span></span>');}
   function rich(s){return Study.maskify(fr(s));}
@@ -93,12 +93,13 @@ body.speed section.card{padding-bottom:10px}
   // 網址 # 可以是科目（#hist）、章節（#sci-c6）或單元（#sci-6-3）
   function route(){
     var h=decodeURIComponent(location.hash.slice(1));
+    if(h==='civ-5')h='civ-4';  // 舊的「家庭與親屬關係」單元已併入第 4 課，錯題本的舊連結還會用到
     var hit=units.filter(function(x){return x.u.id===h;})[0];
     var chHit=units.filter(function(x){return x.c.id===h;})[0];
     if(hit)filt={s:hit.s.id,c:hit.c.id,u:''};
     else if(chHit)filt={s:chHit.s.id,c:chHit.c.id,u:''};
     else if(D.subjects.some(function(s){return s.id===h;}))filt={s:h,c:'',u:''};
-    else if(!h)filt={s:'',c:'',u:''};
+    else if(!h||!document.querySelector('#subj button'))filt={s:'',c:'',u:''};
     else return;
     renderChips();apply();
     if(hit){try{history.replaceState(null,'','#'+hit.u.id);}catch(e){}setTimeout(function(){Study.jump('#'+hit.u.id,true);},120);}
