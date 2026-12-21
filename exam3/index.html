@@ -60,11 +60,11 @@ body.speed section.card{padding-bottom:10px}
 <script src="../assets/study.js?v=20261204e"></script>
 <script>
 (function(){
-  var DATA_URL='../data/exam3-g7a.json?v=3';
+  var DATA_URL='../data/exam3-g7a.json?v=4';
   var PAGE_URL='exam3/index.html';
   function fr(s){return String(s).replace(/\[\[([^\]\/]+)\/([^\]]+)\]\]/g,'<span class="fr"><span>$1</span><span>$2</span></span>');}
   function rich(s){return Study.maskify(fr(s));}
-  var D,units=[],filt={s:'',c:'',u:''};
+  var D,units=[],filt={s:'',c:'',u:''},QMAP={};
 
   Study.init({id:'exam3',title:'國一上 第三次段考',url:PAGE_URL});
 
@@ -84,12 +84,62 @@ body.speed section.card{padding-bottom:10px}
         ch.units.forEach(function(u){units.push({s:sub,c:ch,u:u});host.appendChild(unitCard(sub,ch,u));});
       });
     });
+    syncSaved();
     Study.doneButtons(units.length);
     Study.markSections(units.map(function(x){var el=document.getElementById(x.u.id);
       return {el:el,host:el.querySelector('.sh'),id:x.u.id,label:x.u.code+' '+x.u.title,title:'段考 '+x.s.name+'・'+x.c.name,subject:x.s.id};}));
     route();
     window.addEventListener('hashchange',route);
   }
+  // 錯題本、標記、完成紀錄跟著資料更新：
+  // v4（2026-12-21）地理、歷史第 6 課換成課本的內容，自然改成翰林的節次，舊紀錄搬到新單元，被拿掉的單元刪除。
+  function syncSaved(){
+    var S=Study.data(),M=S.migr=S.migr||{};
+    var UMAP={'sci-5-1':'sci-5-2','sci-5-2':'sci-5-3','sci-5-3':'sci-5-4','sci-6-2':'sci-6-1','sci-6-4':'sci-6-2','sci-6-1':'sci-6-3'};
+    var DROP={'geo-5':1,'geo-6':1,'hist-6':1};
+    function unitOf(qid){return qid.replace(/-[a-z]+\d+$/,'');}
+    if(!M.exam3v4){
+      var W={};
+      Object.keys(S.wrong).forEach(function(k){
+        var w=S.wrong[k];
+        if(k.indexOf('exam3-')!==0||!w.id){W[k]=w;return;}
+        var u=unitOf(w.id),sfx=w.id.slice(u.length+1);
+        if(DROP[u])return;
+        if(UMAP[u])w.id=UMAP[u]+'-'+(u==='sci-6-1'?sfx.replace(/^q/,'t'):sfx);
+        W[w.page+':'+w.id]=w;
+      });
+      S.wrong=W;
+      var MK={};
+      Object.keys(S.marks).forEach(function(k){
+        if(k.indexOf('exam3:')!==0){MK[k]=S.marks[k];return;}
+        var u=k.slice(6);if(DROP[u])return;
+        MK['exam3:'+(UMAP[u]||u)]=S.marks[k];
+      });
+      S.marks=MK;
+      var od=(S.done&&S.done.exam3)||{},nd={};
+      Object.keys(od).forEach(function(u){if(DROP[u])return;var n=UMAP[u]||u;nd[n]=nd[n]||od[u];});
+      S.done.exam3=nd;
+      M.exam3v4=1;
+    }
+    // 依目前的資料更新題目文字與連結；改寫過的科目裡找不到的紀錄就刪除
+    var touched=/^(geo|hist|sci)-/;
+    Object.keys(S.wrong).forEach(function(k){
+      if(k.indexOf('exam3-')!==0)return;
+      var w=S.wrong[k],q=QMAP[w.id];
+      if(!q){if(touched.test(w.id||''))delete S.wrong[k];return;}
+      w.q=q.q;w.opts=q.opts;w.ans=q.ans;w.why=q.why;w.hint=q.hint;w.explain=q.explain;
+      w.secName=q.secName;w.title=q.pageTitle;w.subject=q.subject;w.url=PAGE_URL+'#'+q.sec;w.qurl=PAGE_URL+'#q-'+q.id;
+    });
+    var byId={};units.forEach(function(x){byId[x.u.id]=x;});
+    Object.keys(S.marks).forEach(function(k){
+      if(k.indexOf('exam3:')!==0)return;
+      var id=k.slice(6),x=byId[id],m=S.marks[k];
+      if(!x){if(touched.test(id))delete S.marks[k];return;}
+      m.label=x.u.code+' '+x.u.title;m.title='段考 '+x.s.name+'・'+x.c.name;m.url=PAGE_URL+'#'+id;m.subject=x.s.id;
+    });
+    Study.save();
+  }
+
   // 網址 # 可以是科目（#hist）、章節（#sci-c6）或單元（#sci-6-3）
   function route(){
     var h=decodeURIComponent(location.hash.slice(1));
@@ -118,7 +168,7 @@ body.speed section.card{padding-bottom:10px}
     s.innerHTML=html;
     Study.quiz(s.querySelector('.uq'),u.quiz.map(function(q){
       var why=null;if(q.why){why={};Object.keys(q.why).forEach(function(k){why[k]=fr(q.why[k]);});}
-      return {id:u.id+'-'+q.id,q:fr(q.q),opts:q.opts?q.opts.map(fr):null,ans:q.ans,why:why,
+      return QMAP[u.id+'-'+q.id]={id:u.id+'-'+q.id,q:fr(q.q),opts:q.opts?q.opts.map(fr):null,ans:q.ans,why:why,
         hint:q.hint?fr(q.hint):'回到「'+u.code+' '+u.title+'」的重點再看一次。',explain:q.explain?fr(q.explain):'',
         sec:u.id,secName:u.code+' '+u.title,page:'exam3-'+sub.id,pageTitle:'段考 '+sub.name,url:PAGE_URL,subject:sub.id,
         inputmode:q.opts?null:'numeric'};
