@@ -48,7 +48,7 @@
 <script src="../assets/study.js?v=20261221"></script>
 <script>
 (function(){
-  var DATA_URL='../data/exam3-g7a.json?v=4';
+  var DATA_URL='../data/exam3-g7a.json?v=5';
   var UNIT_URL='exam3/index.html';   // 錯題本從首頁那一層開連結
   var N=10;                          // 每科最多抽幾題
   function fr(s){return String(s).replace(/\[\[([^\]\/]+)\/([^\]]+)\]\]/g,'<span class="fr"><span>$1</span><span>$2</span></span>');}
@@ -89,16 +89,52 @@
     box.hidden=false;
     var all=pool(sub).length;
     box.innerHTML='<b>'+sub.name+'（'+sub.publisher+'）模擬考</b><div style="margin-top:6px">'+
-      (all>n?'從'+sub.name+'全部 '+all+' 題裡隨機抽 '+n+' 題':sub.name+'目前共 '+all+' 題，全部都考、順序隨機')+'，大約 '+Math.ceil(n/2)+' 分鐘。'+
-      '每題答完會馬上告訴你對錯，第一次就答對才算分；答錯的題目會放進錯題本。</div><button type="button" class="go" id="start">開始考試</button>';
+      (all>n?'從'+sub.name+'全部 '+all+' 題裡抽 '+n+' 題，平均分到各單元，先抽還沒考過的':sub.name+'目前共 '+all+' 題，全部都考、順序隨機')+'，大約 '+Math.ceil(n/2)+' 分鐘。'+
+      '每題答完會馬上告訴你對錯，第一次就答對才算分；答錯的題目會放進錯題本。'+
+      (all>n?'<div class="hint" style="margin-top:6px">'+(unseenLeft()?'這一輪還有 '+unseenLeft()+' 題沒考過。':'這一輪的題目都考過了，這次會從頭開始抽。')+'</div>':'')+
+      '</div><button type="button" class="go" id="start">開始考試</button>';
     document.getElementById('start').addEventListener('click',start);
   }
   function progress(done,all){
     document.getElementById('progtxt').textContent=all?'已作答 '+done+'／'+all:'';
     document.getElementById('progbar').style.width=(all?done/all*100:0)+'%';
   }
+  // 抽題：10 題平均分到各單元；每個單元先抽還沒考過的，該單元全部考過一輪就重新開始
+  function draw(){
+    var S=Study.data(),seen=S.testSeen=S.testSeen||{},all=pool(sub),n=Math.min(N,all.length),byUnit={},order=[];
+    all.forEach(function(q){if(!byUnit[q.sec]){byUnit[q.sec]=[];order.push(q.sec);}byUnit[q.sec].push(q);});
+    var want={},left=n;
+    order.forEach(function(u){want[u]=0;});
+    function fresh(u){var was=seen[u]||[];return byUnit[u].filter(function(q){return was.indexOf(q.id)<0;}).length-want[u];}
+    while(left>0){  // 各單元輪流分一題；分不完的餘數，給還沒考過最多題的單元
+      var can=Study.shuffle(order.filter(function(u){return want[u]<byUnit[u].length;}));
+      if(!can.length)break;
+      if(can.length>left)can.sort(function(a,b){return fresh(b)-fresh(a);});
+      can.slice(0,left).forEach(function(u){want[u]++;left--;});
+    }
+    var picked=[];
+    order.forEach(function(u){
+      var k=want[u];if(!k)return;
+      var was=seen[u]||[],fresh=Study.shuffle(byUnit[u].filter(function(q){return was.indexOf(q.id)<0;}));
+      var take=fresh.slice(0,k);
+      if(take.length<k){  // 這個單元已經考完一輪，換新的一輪
+        var ids=take.map(function(q){return q.id;});
+        var rest=Study.shuffle(byUnit[u].filter(function(q){return ids.indexOf(q.id)<0;}));
+        take=take.concat(rest.slice(0,k-take.length));
+        was=[];
+      }
+      seen[u]=was.concat(take.map(function(q){return q.id;}));
+      picked=picked.concat(take);
+    });
+    Study.save();
+    return Study.shuffle(picked);
+  }
+  function unseenLeft(){
+    var seen=Study.data().testSeen||{};
+    return pool(sub).filter(function(q){return (seen[q.sec]||[]).indexOf(q.id)<0;}).length;
+  }
   function start(){
-    var qs=Study.shuffle(pool(sub)).slice(0,N),host=document.getElementById('qs');
+    var qs=draw(),host=document.getElementById('qs');
     res={};total=qs.length;host.innerHTML='';
     document.getElementById('intro').hidden=true;document.getElementById('score').hidden=true;
     var left=document.getElementById('left');left.hidden=false;left.textContent='第一次就答對才算分';
