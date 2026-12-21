@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2b6cd4">
+<title>整科模擬考</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/phone.css?v=20261221">
+<link rel="stylesheet" href="../assets/study.css?v=20261221">
+<style>
+[hidden]{display:none!important}
+.chips{max-width:800px;margin:0 auto;display:flex;gap:6px;overflow-x:auto;padding:8px 16px 8px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;font:inherit;font-size:14px;font-weight:700;padding:3px 12px;border-radius:999px;background:#f1f4f7;color:#333;border:1px solid #dde3e9;cursor:pointer;white-space:nowrap}
+.chips button.on{background:var(--cc,#3d4a57);color:#fff;border-color:var(--cc,#3d4a57)}
+.intro{background:#fff;border-radius:16px;padding:14px 16px;margin-bottom:12px;font-size:15px}
+.intro b{font-size:17px}
+.go{display:block;width:100%;margin-top:12px;padding:12px;border-radius:12px;border:none;background:var(--cc,#2b6cd4);color:#fff;font:inherit;font-weight:900;font-size:17px;cursor:pointer}
+.score{background:#fff;border-radius:16px;padding:16px;margin-top:12px;border:2px solid var(--cc,#2b6cd4)}
+.score .big{font-size:30px;font-weight:900;text-align:left;color:var(--cc,#2b6cd4)}
+.score ul{margin:8px 0 0;padding-left:20px}
+.score li{margin:4px 0}
+.score a{color:#1c4c9c;font-weight:700}
+.score .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.score .acts a,.score .acts button{padding:8px 12px;border-radius:10px;border:1.5px solid #2b6cd4;background:#fff;color:#1c4c9c;font:inherit;font-size:15px;font-weight:700;text-decoration:none;cursor:pointer}
+.left{font-size:13px;color:#5b6773;text-align:right;margin:4px 2px 8px}
+.err{background:#fdeeed;border:1.5px solid #f0a8a3;border-radius:12px;padding:12px}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="row">
+    <a class="home" href="../index.html">← 首頁</a>
+    <h1>整科模擬考</h1>
+    <span class="prog" id="progtxt"></span>
+  </div>
+  <div class="bar"><i id="progbar"></i></div>
+  <div class="chips" id="subj"></div>
+</header>
+<main>
+  <div id="intro" class="intro"></div>
+  <div id="left" class="left" hidden></div>
+  <div id="qs"></div>
+  <div id="score" class="score" hidden></div>
+</main>
+
+<script src="../assets/study.js?v=20261221"></script>
+<script>
+(function(){
+  var DATA_URL='../data/exam3-g7a.json?v=4';
+  var UNIT_URL='exam3/index.html';   // 錯題本從首頁那一層開連結
+  var N=10;                          // 每科最多抽幾題
+  function fr(s){return String(s).replace(/\[\[([^\]\/]+)\/([^\]]+)\]\]/g,'<span class="fr"><span>$1</span><span>$2</span></span>');}
+  var D,sub=null,res={},total=0;
+  Study.init({id:'exam3-test',title:'整科模擬考',url:'exam3/test.html'});
+
+  fetch(DATA_URL).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}).then(function(d){
+    D=d;var want=new URLSearchParams(location.search).get('s');
+    sub=d.subjects.filter(function(s){return s.id===want;})[0]||d.subjects[0];
+    chips();intro();
+  }).catch(function(e){
+    document.getElementById('intro').innerHTML='<div class="err"><b>資料載入失敗。</b>請確認網路連線後重新整理。<br><small>'+e.message+'</small></div>';
+  });
+
+  function pool(s){
+    var list=[];
+    s.chapters.forEach(function(ch){ch.units.forEach(function(u){u.quiz.forEach(function(q){
+      var why=null;if(q.why){why={};Object.keys(q.why).forEach(function(k){why[k]=fr(q.why[k]);});}
+      list.push({id:u.id+'-'+q.id,q:fr(q.q),opts:q.opts?q.opts.map(fr):null,ans:q.ans,why:why,
+        hint:q.hint?fr(q.hint):'回到「'+u.code+' '+u.title+'」的重點再看一次。',explain:q.explain?fr(q.explain):'',
+        sec:u.id,secName:u.code+' '+u.title,page:'exam3-'+s.id,pageTitle:'段考 '+s.name,url:UNIT_URL,goUrl:'index.html',subject:s.id,
+        inputmode:q.opts?null:'numeric'});
+    });});});
+    return list;
+  }
+  function chips(){
+    var row=document.getElementById('subj');row.innerHTML='';
+    D.subjects.forEach(function(s){var b=document.createElement('button');b.type='button';b.textContent=s.name;b.style.setProperty('--cc',s.color);
+      b.classList.toggle('on',s===sub);
+      b.addEventListener('click',function(){sub=s;try{history.replaceState(null,'','?s='+s.id);}catch(e){}chips();intro();window.scrollTo(0,0);});
+      row.appendChild(b);});
+  }
+  function intro(){
+    var n=Math.min(N,pool(sub).length),box=document.getElementById('intro');
+    document.body.style.setProperty('--cc',sub.color);
+    document.getElementById('qs').innerHTML='';document.getElementById('score').hidden=true;document.getElementById('left').hidden=true;
+    progress(0,0);
+    box.hidden=false;
+    var all=pool(sub).length;
+    box.innerHTML='<b>'+sub.name+'（'+sub.publisher+'）模擬考</b><div style="margin-top:6px">'+
+      (all>n?'從'+sub.name+'全部 '+all+' 題裡隨機抽 '+n+' 題':sub.name+'目前共 '+all+' 題，全部都考、順序隨機')+'，大約 '+Math.ceil(n/2)+' 分鐘。'+
+      '每題答完會馬上告訴你對錯，第一次就答對才算分；答錯的題目會放進錯題本。</div><button type="button" class="go" id="start">開始考試</button>';
+    document.getElementById('start').addEventListener('click',start);
+  }
+  function progress(done,all){
+    document.getElementById('progtxt').textContent=all?'已作答 '+done+'／'+all:'';
+    document.getElementById('progbar').style.width=(all?done/all*100:0)+'%';
+  }
+  function start(){
+    var qs=Study.shuffle(pool(sub)).slice(0,N),host=document.getElementById('qs');
+    res={};total=qs.length;host.innerHTML='';
+    document.getElementById('intro').hidden=true;document.getElementById('score').hidden=true;
+    var left=document.getElementById('left');left.hidden=false;left.textContent='第一次就答對才算分';
+    qs.forEach(function(q,i){
+      var box=document.createElement('div');box.className='q-card';
+      box.innerHTML='<div class="sq-h"><span class="qn">'+(i+1)+'</span><div class="sq-q">'+q.q+'</div></div>';
+      host.appendChild(box);
+      Study.attach(box,q,{mini:true,onResult:function(ok){res[q.id]={ok:ok,q:q};answered();}});
+    });
+    progress(0,total);window.scrollTo(0,0);
+  }
+  function answered(){
+    var keys=Object.keys(res);progress(keys.length,total);
+    if(keys.length<total)return;
+    var ok=keys.filter(function(k){return res[k].ok;}).length,miss={};
+    keys.forEach(function(k){var r=res[k];if(!r.ok)miss[r.q.sec]=r.q.secName;});
+    var pct=Math.round(ok/total*100),sc=document.getElementById('score');
+    var msg=pct>=90?'很穩，考前再看一次易錯就好。':pct>=70?'不錯，把下面的單元再看一次。':'先回去看下面的單元，再考一次。';
+    sc.innerHTML='<div class="big">'+ok+'／'+total+' 題（'+pct+' 分）</div><div>'+msg+'</div>'+
+      (Object.keys(miss).length?'<div style="margin-top:10px;font-weight:700">建議回去看：</div><ul>'+Object.keys(miss).map(function(s){
+        return '<li><a href="index.html#'+s+'">'+miss[s]+'</a></li>';}).join('')+'</ul>':'')+
+      '<div class="acts"><button type="button" id="again">再考一次</button><a href="../review.html">我的錯題本 →</a></div>';
+    sc.hidden=false;
+    document.getElementById('again').addEventListener('click',function(){start();});
+    setTimeout(function(){sc.scrollIntoView({behavior:'smooth',block:'start'});},400);
+  }
+})();
+</script>
+<script>if('serviceWorker' in navigator)addEventListener('load',function(){navigator.serviceWorker.register('../sw.js').catch(function(){});});</script>
+</body>
+</html>

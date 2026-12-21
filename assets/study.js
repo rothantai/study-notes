@@ -9,6 +9,11 @@
   var PAGE = { id: '', title: '', url: '' };
   var L = 'ABCDEFGH';
 
+  // 選項每次隨機排列，答案不會固定在同一個位置
+  function shuffle(a) {
+    for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
   function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
   function norm(s) {
     return String(s).replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); })
@@ -95,13 +100,17 @@
     opt = opt || {};
     box.classList.add('sq'); if (!opt.review) box.id = box.id || 'q-' + q.id;
     var fb = el('div', 'sq-fb'); fb.hidden = true;
-    var tries = 0, done = false;
+    var tries = 0, done = false, reported = false;
+    function report(ok) { if (!reported) { reported = true; if (opt.onResult) opt.onResult(ok, q); } }
     var isFill = !q.opts;
     var area;
+    var order = [];
     if (!isFill) {
+      order = q.opts.map(function (o, i) { return i; });
+      if (!q.opts.some(function (o) { return /以上/.test(o); })) shuffle(order);
       area = el('div', 'sq-opts');
-      q.opts.forEach(function (o, i) {
-        var b = el('button', 'sq-opt', '<b>' + L[i] + '</b><span>' + o + '</span>'); b.type = 'button'; b.dataset.i = i;
+      order.forEach(function (i, pos) {
+        var b = el('button', 'sq-opt', '<b>' + L[pos] + '</b><span>' + q.opts[i] + '</span>'); b.type = 'button'; b.dataset.i = i;
         area.appendChild(b);
       });
     } else {
@@ -125,22 +134,27 @@
     function correct() {
       done = true;
       if (counted && stats.first[q.id] === undefined) stats.first[q.id] = true;
-      if (tries > 0 || opt.review) markFixed(q);
+      // 錯題本規則：只有在錯題本裡第一次就答對，才算訂正
+      if (opt.review && tries === 0) markFixed(q);
       fb.hidden = false; fb.className = 'sq-fb ok';
-      fb.innerHTML = '<b>✓ 答對了！</b>' + (q.explain ? '<div class="sq-exp">' + q.explain + '</div>' : '');
+      var note = tries === 0 ? (opt.review ? '已訂正，這題移到「已訂正」。' : '')
+        : (opt.review ? '這次先答錯了，下次在錯題本第一次就答對，才算訂正。' : '這題已放進錯題本，之後到錯題本第一次就答對，才算訂正。');
+      fb.innerHTML = '<b>✓ 答對了！</b>' + (q.explain ? '<div class="sq-exp">' + q.explain + '</div>' : '') + (note ? '<div class="sq-note">' + note + '</div>' : '');
+      report(tries === 0);
       paintStar(); refresh(); if (opt.onChange) opt.onChange();
     }
     function wrong(pickText, idx) {
       tries++;
       if (counted && stats.first[q.id] === undefined) stats.first[q.id] = false;
-      recordWrong(q);
+      recordWrong(q); report(false);
       fb.hidden = false; fb.className = 'sq-fb ng';
       var html = '<b>✗ 還不對' + (pickText ? '（你' + (isFill ? '填了 ' : '選了 ') + pickText + '）' : '') + '</b>';
       var hint = (q.why && idx != null && q.why[idx]) || q.hint;
       if (hint) html += '<div class="sq-hint"><span>解析提示</span>' + hint + '</div>';
       html += '<div class="sq-acts">';
-      if (q.sec && !opt.review) html += '<button type="button" class="sq-go">↑ 回到重點：' + (q.secName || '對應段落') + '</button>';
-      if (q.sec && opt.review) html += '<a class="sq-go" href="' + (q.url || '') + '#' + q.sec + '">→ 回到重點：' + (q.secName || '對應段落') + '</a>';
+      var asLink = opt.review || q.goUrl;
+      if (q.sec && !asLink) html += '<button type="button" class="sq-go">↑ 回到重點：' + (q.secName || '對應段落') + '</button>';
+      if (q.sec && asLink) html += '<a class="sq-go" href="' + (q.goUrl || q.url || '') + '#' + q.sec + '">→ 回到重點：' + (q.secName || '對應段落') + '</a>';
       html += '<button type="button" class="sq-show">看正確答案</button></div>';
       fb.innerHTML = html;
       var go = fb.querySelector('button.sq-go'); if (go) go.addEventListener('click', function () { jump('#' + q.sec); });
@@ -149,7 +163,7 @@
     }
     function reveal() {
       done = true;
-      var ansText = isFill ? (Array.isArray(q.ans) ? q.ans[0] : q.ans) : L[q.ans];
+      var ansText = isFill ? (Array.isArray(q.ans) ? q.ans[0] : q.ans) : L[order.indexOf(q.ans)];
       if (!isFill) area.querySelectorAll('.sq-opt').forEach(function (b) { b.disabled = true; if (+b.dataset.i === q.ans) b.classList.add('right'); });
       else area.querySelectorAll('input,button').forEach(function (x) { x.disabled = true; });
       fb.className = 'sq-fb info';
@@ -161,7 +175,7 @@
         var b = e.target.closest('.sq-opt'); if (!b || done || b.disabled) return;
         var i = +b.dataset.i;
         if (i === q.ans) { b.classList.add('right'); area.querySelectorAll('.sq-opt').forEach(function (x) { x.disabled = true; }); correct(); }
-        else { b.classList.add('bad'); b.disabled = true; wrong('(' + L[i] + ')', i); }
+        else { b.classList.add('bad'); b.disabled = true; wrong('(' + L[order.indexOf(i)] + ')', i); }
       });
     } else {
       var inp = area.querySelector('input'), btn = area.querySelector('button');
@@ -217,7 +231,7 @@
   global.Study = {
     init: function (p) { PAGE = p; },
     doneButtons: doneButtons, markSections: markSections, quiz: quiz, attach: attach, summary: summary, mini: mini,
-    maskify: maskify, subjectOf: subjectOf,
+    maskify: maskify, subjectOf: subjectOf, shuffle: shuffle,
     jump: jump, data: function () { return S; }, save: save
   };
 })(window);

@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#d8433b">
 <title>我的錯題本</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/phone.css?v=20261204e">
-<link rel="stylesheet" href="assets/study.css?v=20261204e">
+<link rel="stylesheet" href="assets/phone.css?v=20261221">
+<link rel="stylesheet" href="assets/study.css?v=20261221">
 <style>
 .tabs{display:flex;gap:6px;overflow-x:auto;padding:6px 16px 8px;max-width:800px;margin:0 auto;scrollbar-width:none}
 .tabs button{flex:none;font:inherit;font-size:14px;font-weight:700;padding:4px 12px;border-radius:999px;background:#f1f4f7;color:#333;border:1px solid #dde3e9;cursor:pointer}
@@ -36,9 +36,9 @@
 <main>
   <div class="filter" id="filter"><button type="button" data-f="" class="on">全部</button><button type="button" data-f="math">數學</button><button type="button" data-f="sci">自然</button><button type="button" data-f="hist">歷史</button><button type="button" data-f="geo">地理</button><button type="button" data-f="civ">公民</button></div>
   <div id="list"></div>
-  <p class="hint" style="text-align:center;margin-top:16px">錯題和標記只存在這支手機的瀏覽器裡，換手機或清除瀏覽資料就會不見。</p>
+  <p class="hint" style="text-align:center;margin-top:16px">要在錯題本裡第一次就答對，題目才會移到「已訂正」。錯題和標記只存在這支手機的瀏覽器裡，換手機或清除瀏覽資料就會不見。</p>
 </main>
-<script src="assets/study.js?v=20261204e"></script>
+<script src="assets/study.js?v=20261221"></script>
 <script>
 (function(){
   Study.init({id:'review',title:'錯題本',url:'review.html'});
@@ -58,7 +58,7 @@
     if(tab==='todo'||tab==='done'){
       var keys=wrongKeys().filter(function(k){var w=S.wrong[k];return (tab==='done')===!!w.fixed&&(!filt||subj(w)===filt);})
         .sort(function(a,b){return S.wrong[b].time-S.wrong[a].time;});
-      if(!keys.length){list.innerHTML='<div class="empty">'+(tab==='todo'?'目前沒有待訂正的題目。<br>在各單元做「快問快答」，答錯的題目會自動出現在這裡。':'還沒有已訂正的題目。<br>在「待訂正」裡重新答對，就會移到這裡。')+'</div>';return;}
+      if(!keys.length){list.innerHTML='<div class="empty">'+(tab==='todo'?'目前沒有待訂正的題目。<br>在各單元做「快問快答」，答錯的題目會自動出現在這裡。':'還沒有已訂正的題目。<br>在「待訂正」裡第一次就答對，就會移到這裡。')+'</div>';return;}
       if(tab==='done'){var clr=document.createElement('div');clr.className='rec-acts';clr.style.marginBottom='10px';clr.innerHTML='<button type="button" id="clearDone">清除所有已訂正</button>';list.appendChild(clr);}
       keys.forEach(function(k){
         var w=S.wrong[k],card=document.createElement('div');card.className='q-card';

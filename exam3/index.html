@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#7b4fb0">
 <title>國一上 第三次段考複習</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/phone.css?v=20261204e">
-<link rel="stylesheet" href="../assets/study.css?v=20261204e">
+<link rel="stylesheet" href="../assets/phone.css?v=20261221">
+<link rel="stylesheet" href="../assets/study.css?v=20261221">
 <style>
 html{scroll-padding-top:110px}
 [hidden]{display:none!important}
@@ -20,6 +20,7 @@ html{scroll-padding-top:110px}
 .tools{max-width:800px;margin:0 auto;display:flex;gap:6px;padding:0 16px 8px;flex-wrap:wrap}
 .tools button{font:inherit;font-size:13px;font-weight:700;padding:3px 10px;border-radius:8px;border:1.3px solid #c9d1da;background:#fff;color:#3d4a57;cursor:pointer}
 .tools button.on{background:#7b4fb0;color:#fff;border-color:#7b4fb0}
+.tools .testlink{font-size:13px;font-weight:700;padding:3px 10px;border-radius:8px;border:1.3px solid #b4600f;background:#fff;color:#b4600f;text-decoration:none}
 .ch-head{margin:18px 2px 8px;font-size:15px;font-weight:900;color:#5b6773;display:flex;align-items:center;gap:8px}
 .ch-head i{font-style:normal;color:#fff;background:var(--c);border-radius:6px;padding:0 8px;font-size:13px}
 .umeta{font-size:13px;color:#5b6773;margin:-4px 0 8px}
@@ -50,6 +51,7 @@ body.speed section.card{padding-bottom:10px}
   <div class="tools">
     <button type="button" id="speed">考前速覽</button>
     <button type="button" id="maskall">重點全部顯示</button>
+    <a class="testlink" id="testlink" href="test.html">整科模擬考 →</a>
   </div>
 </div>
 
@@ -57,7 +59,7 @@ body.speed section.card{padding-bottom:10px}
   <div id="units"><p class="empty">載入中…</p></div>
 </main>
 
-<script src="../assets/study.js?v=20261204e"></script>
+<script src="../assets/study.js?v=20261221"></script>
 <script>
 (function(){
   var DATA_URL='../data/exam3-g7a.json?v=4';
@@ -205,6 +207,7 @@ body.speed section.card{padding-bottom:10px}
     document.querySelectorAll('.ch-head').forEach(function(h){h.hidden=!units.some(function(x){return inRange(x)&&x.c.id===h.dataset.c;});});
     var sub=D.subjects.filter(function(s){return s.id===filt.s;})[0];
     var hash=filt.u||(sub&&sub.chapters.length>1?filt.c:'')||filt.s||'';
+    document.getElementById('testlink').href='test.html'+(filt.s?'?s='+filt.s:'');
     try{history.replaceState(null,'',hash?'#'+hash:location.pathname);}catch(e){}
   }
   document.getElementById('speed').addEventListener('click',function(){var on=document.body.classList.toggle('speed');this.classList.toggle('on',on);this.textContent=on?'回到完整模式':'考前速覽';});

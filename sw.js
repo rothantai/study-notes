@@ -5,6 +5,7 @@ const FILES = [
   'index.html',
   'review.html',
   'exam3/index.html',
+  'exam3/test.html',
   'data/exam3-g7a.json',
   'assets/phone.css',
   'assets/study.css',
