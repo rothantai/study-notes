@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="../assets/phone.css?v=20261221">
 <link rel="stylesheet" href="../assets/study.css?v=20261221">
 <style>
-html{scroll-padding-top:110px}
+html{scroll-padding-top:122px}
 [hidden]{display:none!important}
 .notice{max-width:800px;margin:0 auto;padding:8px 16px 6px;font-size:12.5px;color:#a92d26;font-weight:700}
 .chips{max-width:800px;margin:0 auto;display:flex;gap:6px;overflow-x:auto;padding:2px 16px 6px;scrollbar-width:none}
@@ -32,6 +32,13 @@ body.speed .u-more{display:none}
 body.speed section.card{padding-bottom:10px}
 .err{background:#fdeeed;border:1.5px solid #f0a8a3;border-radius:12px;padding:12px}
 .empty{text-align:center;color:#5b6773;padding:16px}
+/* 手機觸控：按鈕至少 44px 高 */
+.top .row{padding:0 16px}
+.top .home,.chips button,.tools button,.tools .testlink,.ubar button,.mark-btn,.sq-star,.sq-acts button,.sq-acts a{display:inline-flex;align-items:center;justify-content:center;min-height:44px}
+.top .home{padding:0 10px;margin-left:-10px}
+.sq-opt,.sq-fill input,.sq-fill button{min-height:44px}
+.sq-tools{margin:2px 0 -8px}
+.sq-star{padding:0 8px;margin-right:-8px}
 </style>
 </head>
 <body>
@@ -42,7 +49,7 @@ body.speed section.card{padding-bottom:10px}
     <span class="prog" id="progtxt"></span>
   </div>
   <div class="bar"><i id="progbar"></i></div>
-  <div class="chips" id="subj" style="padding-top:8px"></div>
+  <div class="chips" id="subj" style="padding-top:6px"></div>
 </header>
 <div class="filters">
   <div class="notice" id="notice"></div>
@@ -191,6 +198,9 @@ body.speed section.card{padding-bottom:10px}
       b.addEventListener('click',function(){filt[key]=it.id;if(key==='s'){filt.c='';filt.u='';}if(key==='c')filt.u='';renderChips();apply();window.scrollTo(0,0);
         if(key==='u'&&it.id)setTimeout(function(){Study.jump('#'+it.id);},30);});
       row.appendChild(b);});
+    // 把選中的按鈕捲到中間，排在後面的科目（例如公民）才看得到
+    var on=row.querySelector('.on');
+    if(on){var a=row.getBoundingClientRect(),o=on.getBoundingClientRect();row.scrollLeft+=o.left+o.width/2-a.left-a.width/2;}
   }
   function renderChips(){
     chipRow('subj',[{id:'',name:'全部科目'}].concat(D.subjects.map(function(s){return {id:s.id,name:s.name+'（'+s.publisher+'）',color:s.color};})),filt.s,'s');
