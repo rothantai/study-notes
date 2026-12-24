@@ -17,7 +17,7 @@
 .intro{background:#fff;border-radius:16px;padding:14px 16px;margin-bottom:12px;font-size:15px}
 .intro b{font-size:17px}
 .go{display:block;width:100%;margin-top:12px;padding:12px;border-radius:12px;border:none;background:var(--cc,#2b6cd4);color:#fff;font:inherit;font-weight:900;font-size:17px;cursor:pointer}
-.score{background:#fff;border-radius:16px;padding:16px;margin-top:12px;border:2px solid var(--cc,#2b6cd4)}
+.score{display:block;background:#fff;border-radius:16px;padding:16px;margin-top:12px;border:2px solid var(--cc,#2b6cd4)}
 .score .big{font-size:30px;font-weight:900;text-align:left;color:var(--cc,#2b6cd4)}
 .score ul{margin:8px 0 0;padding-left:20px}
 .score li{margin:4px 0}
@@ -26,6 +26,16 @@
 .score .acts a,.score .acts button{padding:8px 12px;border-radius:10px;border:1.5px solid #2b6cd4;background:#fff;color:#1c4c9c;font:inherit;font-size:15px;font-weight:700;text-decoration:none;cursor:pointer}
 .left{font-size:13px;color:#5b6773;text-align:right;margin:4px 2px 8px}
 .err{background:#fdeeed;border:1.5px solid #f0a8a3;border-radius:12px;padding:12px}
+/* 手機觸控：按鈕至少 44px 高 */
+html{scroll-padding-top:118px}
+.top .row{padding:0 16px}
+.top .home,.chips button,.score li a,.score .acts a,.score .acts button,.sq-star,.sq-acts button,.sq-acts a{display:inline-flex;align-items:center;justify-content:center;min-height:44px}
+.top .home{padding:0 10px;margin-left:-10px}
+.sq-opt,.sq-fill input,.sq-fill button{min-height:44px}
+.sq-tools{margin:2px 0 -8px}
+.sq-star{padding:0 8px;margin-right:-8px}
+.score li{margin:0}
+.score .acts button{flex:none}
 </style>
 </head>
 <body>
