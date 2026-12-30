@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffd23f">
+<title>生物圖解講義｜第三次段考</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#1c2130;--mute:#566072;--line:#cfd6df;--bg:#e8eef3;--red:#c93434;--red-l:#fdeaea;--blue:#2459b8;--blue-l:#e7effc;--yel:#ffd23f;--yel-l:#fff6d3;--grn:#1d7a4a;--grn-l:#e5f5ec}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:116px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;font-size:17px;line-height:1.7;overflow-wrap:anywhere}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+p{margin:0 0 10px}
+svg text{font-family:inherit;fill:var(--ink)}
+
+/* 頂列 */
+.top{position:sticky;top:0;z-index:10;background:#fff;border-bottom:3px solid var(--ink)}
+.top>div{max-width:680px;margin:0 auto;padding:0 16px}
+.row{display:flex;align-items:center;gap:8px}
+.home{display:inline-flex;align-items:center;min-height:44px;font-size:15px;font-weight:700;color:var(--ink);text-decoration:none;white-space:nowrap}
+.score{margin-left:auto;font-size:15px;font-weight:700;white-space:nowrap}
+.score b{font-size:19px;font-weight:900;font-variant-numeric:tabular-nums}
+.nav{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;padding-bottom:6px!important}
+.nav a{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:8px;background:#eef2f6;color:var(--ink);font-size:15px;font-weight:700;text-decoration:none}
+.nav a.on{background:var(--yel)}
+
+main{max-width:680px;margin:0 auto;padding:16px 16px 48px}
+.unit{margin-bottom:36px}
+.uh{background:var(--ink);color:#fff;border-radius:14px;padding:14px 16px;margin-bottom:14px}
+.uh span{font-size:14px;font-weight:700;color:var(--yel)}
+.uh h2{margin:0;font-size:25px;line-height:1.35;font-weight:900}
+.sec{background:#fff;border-radius:14px;padding:16px;margin-bottom:14px}
+.sec>h3{margin:0 0 12px;font-size:20px;line-height:1.4;font-weight:900}
+.sec>h3 i{font-style:normal;background:var(--yel);border-radius:6px;padding:0 8px;margin-right:8px}
+h4{margin:22px 0 8px;font-size:17px;font-weight:900;line-height:1.45}
+.note{font-size:15px;color:var(--mute);margin:8px 0 0}
+.r{color:var(--red);font-weight:700}.b{color:var(--blue);font-weight:700}
+
+/* 漫畫分格 */
+.comic{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px}
+.pn{position:relative;border:3px solid var(--ink);border-radius:4px;padding:10px;overflow:hidden;background:#fff;display:flex;flex-direction:column;justify-content:space-between;gap:8px}
+.pn.w{grid-column:1/-1;flex-direction:row;align-items:flex-end}
+.pn.w.flip{flex-direction:row-reverse}
+.pn.dot{background:radial-gradient(#c9d6e4 1.3px,transparent 1.5px) 0 0/9px 9px #fff}
+.pn.yel{background:radial-gradient(#ffc400 1.3px,transparent 1.5px) 0 0/9px 9px #fff3bf}
+.pn.red{background:radial-gradient(#f3a9a9 1.3px,transparent 1.5px) 0 0/9px 9px #fff0f0}
+.pn.blu{background:radial-gradient(#a9c3ee 1.3px,transparent 1.5px) 0 0/9px 9px #eff5ff}
+.say{position:relative;flex:1;background:#fff;border:2.5px solid var(--ink);border-radius:16px;padding:8px 12px;font-size:16.5px;line-height:1.6;font-weight:500}
+.say::after{content:"";position:absolute;width:12px;height:12px;background:#fff;border:solid var(--ink);border-width:0 0 2.5px 2.5px}
+.pn.w .say{align-self:center}
+.pn.w .say::after{left:-8.5px;bottom:20px;transform:rotate(45deg)}
+.pn.w.flip .say::after{left:auto;right:-8.5px;transform:rotate(225deg)}
+.pn:not(.w) .say::after{left:34px;bottom:-8.5px;transform:rotate(-45deg)}
+.pn:not(.w) .say{flex:none}
+.cat{flex:none;width:84px;height:84px;display:block}
+.pn:not(.w) .cat{width:70px;height:70px}
+.foot{display:flex;align-items:flex-end;justify-content:space-between}
+.prop{font-size:34px;line-height:1.2}
+
+/* 圖與表 */
+.fig{border:2px solid var(--line);border-radius:12px;padding:10px 8px;background:#fff}
+.fig svg{display:block;width:100%;max-width:400px;height:auto;margin:0 auto}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px}
+.seg button{min-height:44px;border:2px solid var(--ink);border-radius:10px;background:#fff;font-size:15px;font-weight:700;padding:0 4px}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+#route g{transition:opacity .2s}
+#route[data-v=lung] .body,#route[data-v=body] .lung{opacity:.13}
+table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:15px;line-height:1.55}
+th,td{border:1.5px solid var(--line);padding:7px 6px;text-align:left;vertical-align:top}
+thead th{background:var(--ink);color:#fff;border-color:var(--ink)}
+tbody th{background:#f1f4f7;font-weight:700}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 4px;font-size:15.5px;font-weight:700;line-height:1.4}
+.flow span{border:2px solid var(--ink);border-radius:8px;padding:5px 9px;background:#fff}
+.flow span.hi{background:var(--yel)}
+.flow i{font-style:normal;color:var(--mute)}
+ul.k{margin:0;padding-left:1.2em}
+ul.k li{margin:5px 0}
+
+/* 易錯與測驗 */
+.trap{background:var(--red-l);border:3px solid var(--red);border-radius:14px;padding:14px 16px;margin-bottom:14px}
+.trap h3{margin:0 0 6px;font-size:19px;font-weight:900;color:var(--red)}
+.quiz{background:#fff;border-radius:14px;padding:16px}
+.quiz>h3{margin:0;font-size:20px;font-weight:900}
+.q{padding:16px 0 4px;border-top:2px solid var(--line);margin-top:14px}
+.q p{font-weight:700;margin:0 0 8px}
+.opt{display:block;width:100%;min-height:48px;margin-bottom:8px;padding:9px 12px;text-align:left;border:2px solid #aab4c1;border-radius:10px;background:#fff;font-size:16.5px;line-height:1.5}
+.opt:disabled{cursor:default;color:var(--ink);opacity:1}
+.opt.no{border-style:dashed;color:var(--mute);background:#f3f5f7}
+.opt.ok{border-color:var(--grn);background:var(--grn-l);font-weight:700}
+.fb:empty{display:none}
+.fb{border-radius:10px;padding:9px 12px;margin-bottom:8px;font-size:16px}
+.fb.try{background:var(--yel-l)}.fb.ok{background:var(--grn-l)}
+.end{margin-top:14px;padding-top:12px;border-top:2px solid var(--line);display:flex;align-items:center;gap:10px;font-weight:700}
+.end span{flex:1}
+.end button{min-height:44px;border:2px solid var(--ink);border-radius:10px;background:#fff;padding:0 14px;font-size:15px;font-weight:700}
+.back{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:12px;background:var(--ink);color:#fff;font-weight:700;text-decoration:none}
+@media (max-width:350px){.nav a{font-size:14px}.sec,.quiz{padding:14px 12px}.cat{width:68px;height:68px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}#route g{transition:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="row"><a class="home" href="../index.html">← 首頁</a><span class="score" aria-live="polite">答對 <b id="sc">0</b>／<span id="tot"></span> 題</span></div>
+  <nav class="nav" aria-label="單元"><a href="#u1">循環</a><a href="#u2">神經</a><a href="#u3">激素</a><a href="#u4">呼吸</a><a href="#u5">體溫</a><a href="#all">總表</a></nav>
+</header>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <marker id="a-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1c2130"/></marker>
+  <marker id="a-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c93434"/></marker>
+  <marker id="a-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2459b8"/></marker>
+</defs></svg>
+<main id="main"></main>
+
+<script>
+(function(){
+'use strict';
+var INK='#1c2130',RED='#c93434',BLUE='#2459b8',YEL='#ffd23f';
+
+/* ---------- 麻糬（幾何形狀的貓） ---------- */
+function cat(m){
+  var eye={
+    n:'<circle cx="37" cy="50" r="4.5"/><circle cx="63" cy="50" r="4.5"/>',
+    joy:'<path d="M31 51q6-8 12 0M57 51q6-8 12 0" fill="none" stroke="#1c2130" stroke-width="3.5" stroke-linecap="round"/>',
+    wow:'<circle cx="37" cy="49" r="8" fill="#fff" stroke="#1c2130" stroke-width="3"/><circle cx="63" cy="49" r="8" fill="#fff" stroke="#1c2130" stroke-width="3"/><circle cx="37" cy="49" r="3"/><circle cx="63" cy="49" r="3"/>',
+    hmm:'<path d="M31 45h12M57 41l12 3" stroke="#1c2130" stroke-width="3" stroke-linecap="round"/><circle cx="38" cy="52" r="4"/><circle cx="64" cy="52" r="4"/>'
+  }[m];
+  var mouth=m==='wow'?'<ellipse cx="50" cy="67" rx="5" ry="6"/>':'<path d="M43 62q3.500 5 7 0q3.500 5 7 0" fill="none" stroke="#1c2130" stroke-width="2.800" stroke-linecap="round"/>';
+  return '<svg class="cat" viewBox="0 0 100 100" role="img" aria-label="麻糬"><g stroke="#1c2130" stroke-width="3.500" stroke-linejoin="round"><path d="M22 100q0-22 28-22t28 22z" fill="#fff"/><path d="M16 40L20 9L42 24z" fill="#f2b872"/><path d="M84 40L80 9L58 24z" fill="#fff"/><ellipse cx="50" cy="51" rx="38" ry="32" fill="#fff"/></g><path d="M14 44Q17 23 42 21Q44 36 30 41Q20 45 14 52z" fill="#f2b872"/><g fill="#1c2130">'+eye+mouth+'</g><path d="M47 57h6l-3 3.500z" fill="#e58a8a"/><g fill="#f8c9c9"><ellipse cx="25" cy="61" rx="5" ry="3"/><ellipse cx="75" cy="61" rx="5" ry="3"/></g></svg>';
+}
+/* 每格：[表情, 台詞, 底色, 寬格 w／半格 h, 半格道具] */
+function comic(ps){
+  var f=0;
+  return '<div class="comic">'+ps.map(function(p){
+    if(p[3]==='h')return '<div class="pn '+p[2]+'"><div class="say">'+p[1]+'</div><div class="foot">'+cat(p[0])+'<span class="prop" aria-hidden="true">'+(p[4]||'')+'</span></div></div>';
+    return '<div class="pn w '+p[2]+(f++%2?' flip':'')+'">'+cat(p[0])+'<div class="say">'+p[1]+'</div></div>';
+  }).join('')+'</div>';
+}
+function table(head,rows,w){
+  return '<table>'+(w?'<colgroup>'+w.map(function(x){return '<col style="width:'+x+'%">';}).join('')+'</colgroup>':'')+'<thead><tr>'+head.map(function(h){return '<th scope="col">'+h+'</th>';}).join('')+'</tr></thead><tbody>'+rows.map(function(r){
+    return '<tr>'+r.map(function(c,i){return i?'<td>'+c+'</td>':'<th scope="row">'+c+'</th>';}).join('')+'</tr>';}).join('')+'</tbody></table>';
+}
+function flow(a){return '<div class="flow">'+a.map(function(x){return x[0]==='*'?'<span class="hi">'+x.slice(1)+'</span>':'<span>'+x+'</span>';}).join('<i>→</i>')+'</div>';}
+function ul(a){return '<ul class="k">'+a.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul>';}
+function sec(code,t,html){return '<section class="sec"><h3><i>'+code+'</i>'+t+'</h3>'+html+'</section>';}
+function fig(svg){return '<div class="fig">'+svg+'</div>';}
+
+/* ---------- SVG 工具 ---------- */
+function T(x,y,s,o){o=o||{};return '<text x="'+x+'" y="'+y+'" font-size="'+(o.z||14)+'" font-weight="'+(o.w||700)+'" text-anchor="'+(o.a||'middle')+'"'+(o.c?' style="fill:'+o.c+'"':'')+'>'+s+'</text>';}
+function box(x,y,w,h,lines,o){
+  o=o||{};lines=[].concat(lines);var z=o.z||14,lh=z+5,y0=y+h/2-(lines.length-1)*lh/2+z*.36;
+  return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="9" fill="'+(o.f||'#fff')+'" stroke="'+(o.s||INK)+'" stroke-width="'+(o.sw||2)+'"/>'+
+    lines.map(function(l,i){return T(x+w/2,y0+i*lh,l,{z:z,c:o.c});}).join('');
+}
+function P(d,c,o){return '<path d="'+d+'" fill="none" stroke="'+(c||INK)+'" stroke-width="'+((o&&o.w)||2.5)+'"'+(o&&o.dash?' stroke-dasharray="5 5"':'')+(o&&o.no?'':' marker-end="url(#a-'+(c===RED?'red':c===BLUE?'blue':'ink')+')"')+'/>';}
+function svg(w,h,label,inner,attr){return '<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+label+'" '+(attr||'')+'>'+inner+'</svg>';}
+
+/* 體循環／肺循環路線圖 */
+function route(){
+  function tri(x,y,d,c){return '<path d="M-7 5L0 -6L7 5z" fill="#fff" stroke="'+c+'" stroke-width="2" transform="translate('+x+' '+y+') rotate('+d+')"/>';}
+  function st(x,y,c){return '<circle cx="'+x+'" cy="'+y+'" r="9" fill="#fff" stroke="'+c+'" stroke-width="4"/>';}
+  function ln(d,c){return P(d,c,{w:7,no:1});}
+  function L(y,n,s){return T(76,y+(s?-1:5),n,{a:'start',z:15,w:900})+(s?T(76,y+15,s,{a:'start',z:12.5,c:BLUE}):'');}
+  function R(y,n,s){return T(244,y+(s?-1:5),n,{a:'end',z:15,w:900})+(s?T(244,y+15,s,{a:'end',z:12.5,c:RED}):'');}
+  var s='<rect x="28" y="168" width="264" height="134" rx="14" fill="#fff6d3" stroke="#1c2130" stroke-width="2" stroke-dasharray="6 5"/>'+T(160,232,'心',{z:16,w:900})+T(160,253,'臟',{z:16,w:900});
+  s+='<g>'+ln('M60 275V195',BLUE)+ln('M260 195V275',RED)+tri(60,235,0,BLUE)+tri(260,235,180,RED)+'</g>';
+  s+='<g class="lung">'+ln('M60 195V74Q60 50 84 50H160',BLUE)+ln('M160 50H236Q260 50 260 74V195',RED)+tri(60,157,0,BLUE)+tri(110,50,90,BLUE)+tri(210,50,90,RED)+tri(260,157,180,RED)+
+    st(160,50,INK)+st(60,120,BLUE)+st(260,120,RED)+T(160,26,'肺部微血管',{z:15,w:900})+T(160,80,'放出二氧化碳',{z:12.5})+T(160,96,'得到氧',{z:12.5})+L(120,'肺動脈','缺氧血')+R(120,'肺靜脈','含氧血')+'</g>';
+  s+='<g class="body">'+ln('M260 275V396Q260 420 236 420H160',RED)+ln('M160 420H84Q60 420 60 396V275',BLUE)+tri(260,315,180,RED)+tri(210,420,270,RED)+tri(110,420,270,BLUE)+tri(60,315,0,BLUE)+
+    st(160,420,INK)+st(260,350,RED)+st(60,350,BLUE)+T(160,452,'全身微血管',{z:15,w:900})+T(160,382,'送出氧和養分',{z:12.5})+T(160,398,'收回二氧化碳',{z:12.5})+L(350,'大靜脈','缺氧血')+R(350,'主動脈','含氧血')+'</g>';
+  s+=st(60,275,BLUE)+st(60,195,BLUE)+st(260,195,RED)+st(260,275,RED)+L(275,'右心房')+L(195,'右心室')+R(195,'左心房')+R(275,'左心室');
+  return '<div class="seg" id="seg"><button type="button" data-v="" aria-pressed="true">全部</button><button type="button" data-v="lung" aria-pressed="false">肺循環</button><button type="button" data-v="body" aria-pressed="false">體循環</button></div>'+svg(320,466,'血液循環路線圖：右心室經肺動脈、肺部微血管、肺靜脈到左心房；左心室經主動脈、全身微血管、大靜脈到右心房',s,'id="route" data-v=""');
+}
+/* 心臟 2×2 方格 */
+function heart(){
+  function valve(x,y){return '<path d="M'+(x-16)+' '+y+'L'+(x-5)+' '+(y+14)+'M'+(x+16)+' '+y+'L'+(x+5)+' '+(y+14)+'" stroke="#1c2130" stroke-width="4" stroke-linecap="round"/>';}
+  var s=T(99,20,'大靜脈',{z:15,c:BLUE})+T(221,20,'肺靜脈',{z:15,c:RED})+P('M99 28V56',BLUE,{w:4})+P('M221 28V56',RED,{w:4});
+  s+=box(40,60,112,86,['右心房','收全身回來的血'],{f:'#e7effc',s:BLUE,z:14,sw:3})+box(168,60,112,86,['左心房','收肺部回來的血'],{f:'#fdeaea',s:RED,z:14,sw:3});
+  s+=box(40,184,112,86,['右心室','把血打到肺'],{f:'#e7effc',s:BLUE,z:14,sw:3})+box(168,184,112,86,['左心室','把血打到全身'],{f:'#fdeaea',s:RED,z:14,sw:8});
+  s+=valve(99,154)+valve(221,154)+P('M99 148V182',BLUE,{w:3})+P('M221 148V180',RED,{w:3})+T(160,170,'瓣膜',{z:14,w:900});
+  s+=valve(99,280)+valve(221,280)+P('M99 272V312',BLUE,{w:3})+P('M221 275V312',RED,{w:3})+T(160,296,'瓣膜',{z:14,w:900});
+  s+=T(99,332,'肺動脈',{z:15,c:BLUE})+T(221,332,'主動脈',{z:15,c:RED});
+  return svg(320,340,'心臟四個腔室的方格示意圖，血液由心房經瓣膜流到心室，再經瓣膜流到動脈',s);
+}
+/* 縮手反射 */
+function reflex(){
+  var a=[['刺激：碰到燙鍋'],['受器：皮膚'],['感覺神經元'],['中樞：脊髓'],['運動神經元'],['動器：手臂肌肉'],['反應：手縮回']],s='';
+  a.forEach(function(l,i){var y=4+i*60;s+=box(6,y,150,42,l,{f:i===3?YEL:i===6?'#e5f5ec':'#fff'});if(i<6)s+=P('M81 '+(y+43)+'V'+(y+59));});
+  s+=box(204,64,110,66,['大腦','「好燙！」'],{f:'#e7effc',s:BLUE,z:15})+P('M158 205H259V134',BLUE,{dash:1})+T(236,228,'訊息繼續往上傳',{z:13,c:BLUE})+T(236,246,'比縮手晚一點到',{z:13,c:BLUE});
+  return svg(320,412,'縮手反射流程：刺激、受器、感覺神經元、脊髓、運動神經元、動器、縮手；另一路由脊髓傳到大腦產生燙的感覺',s);
+}
+/* 內分泌腺位置 */
+function glands(){
+  var f='#dbe4ee',s='<g fill="'+f+'"><circle cx="160" cy="42" r="30"/><rect x="149" y="64" width="22" height="30"/><rect x="118" y="88" width="84" height="158" rx="26"/><rect x="92" y="98" width="20" height="140" rx="10"/><rect x="208" y="98" width="20" height="140" rx="10"/><rect x="121" y="212" width="36" height="150" rx="17"/><rect x="163" y="212" width="36" height="150" rx="17"/></g>';
+  function d(x,y){return '<circle cx="'+x+'" cy="'+y+'" r="5.500" fill="'+RED+'" stroke="#fff" stroke-width="1.500"/>';}
+  function lab(side,y,px,py,n,h){var L=side==='L',x=L?4:242;
+    return P('M'+(L?x+n.length*15+5:238)+' '+(y-5)+'L'+px+' '+py,INK,{w:1.5,no:1})+T(x,y,n,{a:'start',z:15,w:900})+h.map(function(t,i){return T(x,y+17+i*16,t,{a:'start',z:12.5,w:500});}).join('');}
+  s+=lab('R',34,160,46,'腦垂腺',['生長激素'])+lab('L',78,155,82,'甲狀腺',['甲狀腺素'])+lab('R',98,166,87,'副甲狀腺',['副甲狀腺素'])+lab('L',152,143,160,'腎上腺',['腎上腺素'])+lab('R',178,168,182,'胰島',['胰島素','升糖素'])+lab('L',232,146,222,'卵巢（女）',['雌性激素'])+lab('R',262,160,250,'睪丸（男）',['雄性激素']);
+  s+=d(160,46)+d(155,82)+d(166,87)+d(143,160)+d(177,160)+d(168,182)+d(146,222)+d(174,222)+d(160,250);
+  return svg(320,368,'內分泌腺位置示意圖',s);
+}
+/* 胸腔盒子：吸氣大、呼氣小 */
+function chest(){
+  var s=T(82,20,'吸氣',{z:17,w:900,c:RED})+T(240,20,'呼氣',{z:17,w:900,c:BLUE});
+  s+='<path d="M22 172V46Q22 36 32 36H132Q142 36 142 46V172" fill="#fdeaea" stroke="#1c2130" stroke-width="3"/><path d="M18 172H146" stroke="'+RED+'" stroke-width="7" stroke-linecap="round"/>';
+  s+=T(82,72,'肋骨上舉 ↑')+T(82,104,'胸腔變大',{z:17,w:900})+T(82,136,'空氣進入肺')+P('M82 180V200',RED,{w:4})+T(82,220,'橫膈收縮下降',{c:RED});
+  s+='<path d="M190 138V56Q190 46 200 46H280Q290 46 290 56V138" fill="#e7effc" stroke="#1c2130" stroke-width="3"/><path d="M186 138H294" stroke="'+BLUE+'" stroke-width="7" stroke-linecap="round"/>';
+  s+=T(240,72,'肋骨下降 ↓')+T(240,98,'胸腔變小',{z:17,w:900})+T(240,124,'空氣排出')+P('M240 172V148',BLUE,{w:4})+T(240,192,'橫膈舒張上升',{c:BLUE});
+  return svg(320,230,'吸氣時橫膈下降、胸腔變大；呼氣時橫膈上升、胸腔變小',s);
+}
+/* 回饋迴路：中間是正常，左右各走一圈回來 */
+function loop(center,left,right,label){
+  var n=Math.max(left.length,right.length),s='',top=66,h=52,gap=20,H=top+n*(h+gap)+6;
+  s+=box(48,4,224,36,center,{f:YEL,z:16});
+  [[left,24,RED,'#fdeaea',9,46],[right,166,BLUE,'#e7effc',311,274]].forEach(function(c){
+    var x=c[1],w=130,m=x+w/2;
+    s+=P('M'+m+' 42V'+(top-2),c[2]);
+    c[0].forEach(function(t,i){var y=top+i*(h+gap);s+=box(x,y,w,h,t,{f:i?'#fff':c[3],s:c[2]});
+      if(i<c[0].length-1)s+=P('M'+m+' '+(y+h+1)+'V'+(y+h+gap-1),c[2]);
+      else{var out=x<100?x:x+w;s+=P('M'+out+' '+(y+h/2)+'H'+c[4]+'V22H'+c[5],c[2]);}});
+  });
+  return svg(320,H-gap,label,s);
+}
+
+/* ---------- 內容 ---------- */
+var U=[
+{id:'u1',t:'血液循環',r:'4-4 人體的循環系統',html:
+ sec('4-4','心臟、血管、血液',
+  comic([['joy','我是麻糬。今天跟著一滴血，把身體繞一圈！','yel'],
+   ['hmm','動脈裡，流的都是含氧血？','dot','h','🤔'],['wow','不對！要看它<b>離開</b>還是<b>回到</b>心臟。','red','h','❗'],
+   ['n','離開心臟的是<b>動脈</b>，回到心臟的是<b>靜脈</b>。所以肺動脈雖然叫動脈，裡面卻是<b class="b">缺氧血</b>。','blu']])+
+  '<h4>心臟的四個房間</h4>'+fig(heart())+'<p class="note">這是你面對別人時看到的心臟，所以圖的左邊是「右」心。黑色斜線是瓣膜，只讓血往一個方向流，防止倒流。左心室要把血送到全身，所以肌肉壁最厚。</p>'+
+  '<h4>血液走的路線</h4>'+fig(route())+'<p class="note">點上面的按鈕，可以只看其中一條。<span class="b">藍色</span>是含氧少的血，<span class="r">紅色</span>是含氧多的血。這張圖只看順序，不是真正的位置。</p>'+
+  '<h4>三種血管比一比</h4>'+table(['','動脈','微血管','靜脈'],[['血流方向','離開心臟','連接動脈與靜脈','回到心臟'],['管壁','厚、有彈性','最薄，只有一層細胞','較薄、彈性小'],['血壓','<b class="r">最高</b>','中間','最低'],['血流速度','最快','<b>最慢</b>','中間'],['特色','摸得到脈搏','交換物質的地方','有瓣膜防止倒流']],[19,27,27,27])+
+  '<h4>血壓的兩個數字</h4>'+ul(['<b>收縮壓</b>：心室收縮、把血擠出去時的壓力，數字較大。','<b>舒張壓</b>：心室舒張、放鬆時的壓力，數字較小。','例如 110／70，收縮壓是 110，舒張壓是 70，單位是毫米汞柱。'])+
+  '<h4>血液裡有什麼</h4>'+table(['成分','特色','工作'],[['血漿','淡黃色液體，大部分是水','運送養分、廢物、激素'],['紅血球','數量最多，含血紅素','運送氧'],['白血球','體積最大，有細胞核','抵抗病原體'],['血小板','體積最小','幫助血液凝固']],[23,42,35])+
+  '<h4>淋巴的回家路</h4>'+flow(['血漿','組織液','*淋巴','靜脈'])+'<p class="note">血漿滲出微血管，變成組織液；組織液流進淋巴管，就叫淋巴，最後流回靜脈。淋巴結裡有淋巴球，會對抗病原體。</p>'),
+ trap:['動脈不等於含氧血。<b>肺動脈流缺氧血，肺靜脈流含氧血。</b>','血壓最高的是動脈，最低的是靜脈；但血流最慢的是<b>微血管</b>，不是靜脈。','體循環從<b>左心室</b>出發、回到右心房；肺循環從<b>右心室</b>出發、回到左心房。','物質交換只發生在微血管，因為它的管壁最薄、血流最慢。'],
+ q:[['下列哪一條血管離開心臟，但裡面流的是缺氧血？',['肺動脈','肺靜脈','主動脈','大靜脈'],0,['','它是「回到」心臟的血管，血也剛在肺部拿到氧。','它離開心臟沒錯，但是從左心室出發，帶的是含氧血。','它帶的是缺氧血沒錯，但方向是「回到」心臟。'],'右心室把缺氧血經肺動脈送到肺。離開心臟就叫動脈，和含氧多少無關。'],
+  ['一個紅血球剛離開左心室，接下來會依序經過哪些地方？',['主動脈 → 全身微血管 → 大靜脈 → 右心房','肺動脈 → 肺部微血管 → 肺靜脈 → 左心房','大靜脈 → 全身微血管 → 主動脈 → 右心房','主動脈 → 肺部微血管 → 肺靜脈 → 右心房'],0,['','這是肺循環，它的起點是右心室。','離開心臟要先走動脈，不會先走靜脈。','主動脈通往全身，不會直接到肺部。'],'這是體循環：左心室 → 主動脈 → 全身微血管 → 大靜脈 → 右心房。'],
+  ['量血壓的結果是 118／76 毫米汞柱。118 代表什麼？',['心室收縮時的血壓','心室舒張時的血壓','每分鐘心跳次數','靜脈裡的血壓'],0,['','心室舒張時壓力較小，應該是比較小的那個數字。','心跳次數的單位是「次／分鐘」，不是毫米汞柱。','量血壓量的是動脈，靜脈的血壓低很多。'],'較大的數字是收縮壓，也就是心室收縮、把血擠進動脈時的壓力。'],
+  ['微血管適合用來交換物質，主要原因是什麼？',['管壁很薄，血流又慢','管壁很厚，彈性很好','血壓是所有血管中最高的','裡面有很多瓣膜'],0,['','管壁厚、有彈性，說的是動脈。','血壓最高的是動脈。','有瓣膜防止倒流的是靜脈。'],'微血管的管壁只有一層細胞，血流也最慢，物質才有時間進出。'],
+  ['心房與心室之間的瓣膜，主要功能是什麼？',['防止血液倒流','讓血液得到氧','製造紅血球','過濾血液中的廢物'],0,['','血液是在肺部得到氧的。','瓣膜只是像單向門的構造，不會製造血球。','過濾血液是腎臟的工作。'],'瓣膜像單向門，讓血只能由心房流向心室，不會倒流。']]},
+
+{id:'u2',t:'刺激與神經',r:'5-1 刺激與反應・5-2 神經系統',html:
+ sec('5-1','刺激與反應',
+  comic([['wow','聽到開罐頭的聲音，我就衝過去了。這中間發生了什麼事？','yel'],
+   ['n','耳朵收到聲音，它是<b>受器</b>。','dot','h','👂'],['joy','腿的肌肉跑起來，它是<b>動器</b>。','dot','h','🐾']])+
+  '<h4>從刺激到反應</h4>'+flow(['刺激','*受器','感覺神經元','*中樞','運動神經元','*動器','反應'])+
+  '<h4>受器與動器</h4>'+table(['','受器','動器'],[['工作','接受刺激','做出反應'],['例子','眼、耳、鼻、舌、皮膚裡的感覺構造','肌肉（收縮）、腺體（分泌）']],[20,42,38])+
+  '<p class="note">感覺疲勞：同一種刺激持續太久，感覺會變遲鈍。例如在廁所待久了，就不覺得臭。</p>')+
+ sec('5-2','神經系統',
+  comic([['wow','好燙！……咦，我的手怎麼已經縮回來了？','red'],
+   ['n','下命令縮手的是<b>脊髓</b>，不用等大腦想。訊息<b>也會</b>傳到大腦，只是比較晚到。所以是<b>先縮手，後覺得燙</b>。','blu']])+
+  '<h4>縮手反射的路線</h4>'+fig(reflex())+
+  '<h4>神經元怎麼傳訊息</h4>'+flow(['樹突（接收）','細胞本體','軸突（傳出）'])+'<p class="note">在一個神經元裡，訊息以電訊號前進；傳到下一個神經元時，靠神經傳遞物這種化學物質接力。</p>'+
+  '<h4>中樞神經 vs 周圍神經</h4>'+table(['','中樞神經','周圍神經'],[['組成','腦、脊髓','腦神經 12 對、脊神經 31 對'],['工作','整理訊息、下命令','在中樞和身體各處之間傳訊息']],[20,34,46])+
+  '<h4>腦的分工</h4>'+table(['部位','負責什麼','記憶點'],[['大腦','思考、記憶、感覺、意識動作','會想、會記、會覺得痛'],['小腦','身體平衡、動作協調','喝醉走不穩'],['腦幹','心跳、呼吸等維持生命的活動','生命中樞'],['脊髓','傳遞訊息、部分反射','縮手、膝跳']],[18,44,38])+
+  '<h4>意識動作 vs 反射</h4>'+table(['','意識動作','反射'],[['下命令的地方','大腦','脊髓或腦幹'],['速度','較慢','較快'],['例子','接住掉下來的尺、舉手回答','縮手、膝跳（脊髓）；眨眼、瞳孔縮小（腦幹）']],[24,34,42])),
+ trap:['縮手反射<b>不經大腦</b>判斷，但訊息之後仍會傳到大腦，所以先縮手、後覺得燙。','「燙」和「痛」的感覺在<b>大腦</b>產生，皮膚只是接受刺激的受器。','腦神經、脊神經屬於<b>周圍</b>神經；腦和脊髓才是中樞。','接尺實驗要用眼睛看、大腦判斷，是意識動作，不是反射。','腺體也是動器，例如唾腺分泌唾液。'],
+ q:[['手碰到熱鍋馬上縮回，過一下才覺得燙。最合理的解釋是什麼？',['脊髓先下令縮手，訊息較晚才傳到大腦','大腦先感覺到燙，再命令手縮回','皮膚自己決定縮手，沒有經過神經','小腦先下令縮手，再通知脊髓'],0,['','如果是這樣，就會先覺得燙才縮手，和題目相反。','皮膚是受器，只負責接受刺激，還是要經過神經。','小腦負責平衡和協調，不是縮手反射的中樞。'],'縮手反射的中樞是脊髓，路線短、速度快；燙的感覺要等訊息傳到大腦才產生。'],
+  ['在棒球場上，打者看到球後揮棒。這個過程的「動器」是什麼？',['手臂的肌肉','眼睛','大腦','感覺神經元'],0,['','眼睛接受光的刺激，是受器。','大腦負責判斷和下命令，是中樞。','它負責把訊息傳到中樞，還沒做出動作。'],'動器是做出反應的構造，揮棒靠的是肌肉收縮。'],
+  ['下列哪一組「全部」屬於中樞神經系統？',['大腦、小腦、脊髓','大腦、腦神經、脊神經','脊髓、脊神經、腦幹','腦神經、脊神經、小腦'],0,['','腦神經和脊神經負責傳遞，屬於周圍神經。','裡面混進了脊神經，它是周圍神經。','只有小腦是中樞，另外兩個是周圍神經。'],'中樞神經系統只有腦（大腦、小腦、腦幹）和脊髓。'],
+  ['小安頭部受傷後，思考和說話都正常，但走路搖晃、無法走直線。最可能受傷的是哪裡？',['小腦','大腦','腦幹','脊神經'],0,['','思考和說話正常，表示大腦的功能大致沒問題。','腦幹受傷，會先影響心跳和呼吸。','頭部受傷，影響平衡的主要是腦的某個部位。'],'小腦負責身體平衡與動作協調。'],
+  ['下列哪一個動作不是反射？',['看到尺落下，用手指夾住','強光照射時瞳孔縮小','輕敲膝蓋下方，小腿踢起','灰塵飛近眼睛時立刻眨眼'],0,['','這個動作不需要思考，中樞在腦幹。','這是膝跳反射，中樞在脊髓。','這個動作不需要思考，中樞在腦幹。'],'接尺要先看到、再由大腦判斷並下令，是意識動作。']]},
+
+{id:'u3',t:'激素與行為',r:'5-3 內分泌系統・5-4 行為與感應',html:
+ sec('5-3','內分泌系統',
+  comic([['n','身體有兩種傳話方式。','dot'],
+   ['wow','<b>神經</b>像打電話：馬上通，講完就掛。','yel','h','📞'],['joy','<b>激素</b>像寄包裹：慢慢送，但用很久。','blu','h','📦'],
+   ['n','激素由內分泌腺製造，<b>直接進入血液</b>，再送到全身。內分泌腺沒有導管。','dot']])+
+  '<h4>神經 vs 內分泌</h4>'+table(['','神經系統','內分泌系統'],[['速度','<b class="r">快</b>','<b class="b">慢</b>'],['作用時間','<b class="r">短</b>','<b class="b">長（持久）</b>'],['靠什麼傳','電訊號＋神經傳遞物','激素，經血液運送'],['作用範圍','較小、精準','較大'],['例子','縮手、眨眼','長高、調節血糖']],[24,38,38])+
+  '<h4>內分泌腺在哪裡</h4>'+fig(glands())+'<p class="note">只標大概位置。副甲狀腺在甲狀腺的背面；腎上腺在兩顆腎臟的上方；胰島是藏在胰臟裡的細胞群。</p>'+
+  '<h4>激素對照表</h4>'+table(['腺體與激素','作用','失調'],[['腦垂腺<br><span class="b">生長激素</span>','促進生長；腦垂腺也調控其他內分泌腺','幼年過多：巨人症<br>幼年過少：侏儒症'],['甲狀腺<br><span class="b">甲狀腺素</span>','促進代謝','過多：代謝太快，消瘦、心跳快'],['副甲狀腺<br><span class="b">副甲狀腺素</span>','調節血鈣濃度','過少：肌肉抽搐'],['腎上腺<br><span class="b">腎上腺素</span>','應付緊急狀況：心跳加快、血糖上升','－'],['胰島<br><span class="b">胰島素</span>','降低血糖','不足：糖尿病'],['胰島<br><span class="b">升糖素</span>','升高血糖','－'],['卵巢、睪丸<br><span class="b">性激素</span>','促進第二性徵出現','－']],[31,34,35])+
+  '<h4>胰臟有兩份工作</h4>'+table(['','內分泌','外分泌'],[['分泌什麼','胰島素、升糖素','胰液（含消化酵素）'],['走哪裡','直接進入<b>血液</b>','經<b>導管</b>到小腸'],['做什麼','調節血糖','消化食物']],[24,38,38]))+
+ sec('5-4','行為與感應',
+  comic([['joy','我出生就會喝奶，這是<b>本能</b>。','dot','h','🍼'],['n','聽到「坐下」會坐好，這是<b>學習</b>來的。','dot','h','🎓'],
+   ['hmm','含羞草沒有神經也沒有肌肉，為什麼一碰就合起來？答案是<b>水分</b>改變了。','yel']])+
+  '<h4>動物的行為</h4>'+table(['','本能行為','學習行為'],[['怎麼來','生來就會','靠經驗或練習'],['例子','蜘蛛結網、飛蛾趨光、嬰兒吸奶','小狗聽口令、騎腳踏車']],[20,42,38])+
+  '<h4>植物的感應：先看是不是「長」出來的</h4>'+table(['','生長運動（向性）','觸發運動'],[['原因','兩側生長速度不同，和生長素有關','細胞內水分（膨壓）改變'],['速度','慢','快'],['能恢復嗎','不能','能'],['例子','向光性、向地性、向觸性','含羞草閉合、捕蠅草捕蟲']],[22,41,37])+
+  '<p class="note">酢漿草、合歡的葉片白天張開、晚上閉合，叫睡眠運動，也是水分改變造成的，不是生長。</p>'+
+  '<h4>向光性怎麼彎</h4>'+flow(['單側照光','背光側生長素較多','*背光側長得快','莖彎向光'])+
+  '<h4>向地性的方向</h4>'+ul(['<b>根</b>：向下，朝地心長。','<b>莖</b>：向上，背著地心長。'])),
+ trap:['神經：<b>快、短</b>。內分泌：<b>慢、長</b>。兩個不要記反。','胰臟是「雙重身分」：胰島素進<b>血液</b>，胰液經<b>導管</b>進小腸。','莖彎向光，是因為<b>背光側</b>長得快，不是向光側長得快。','含羞草、捕蠅草是觸發運動，和生長素無關；捲鬚纏繞是向觸性，屬於生長。'],
+ q:[['比較神經系統和內分泌系統，下列哪一個敘述正確？',['神經傳得快、作用短；激素傳得慢、作用久','神經傳得慢、作用久；激素傳得快、作用短','兩者都靠血液運送訊息','兩者速度相同，只是位置不同'],0,['','剛好相反。想想縮手有多快，長高又要多久。','靠血液運送的只有激素。','縮手不到一秒，長高要好幾年，速度差很多。'],'神經像打電話，快而短；激素像寄包裹，慢而持久。'],
+  ['關於胰臟的分泌物，下列配對何者正確？',['胰島素進入血液；胰液經導管進入小腸','胰島素經導管進入小腸；胰液進入血液','胰島素和胰液都進入血液','胰島素和胰液都經導管進入小腸'],0,['','兩個對調了。激素要靠什麼送到全身？','胰液是消化液，要送到有食物的地方。','胰島素是激素，激素不走導管。'],'胰臟兼具內分泌（激素進血液）和外分泌（胰液走導管）兩種功能。'],
+  ['窗邊的豆苗莖彎向窗外。這是因為莖的哪一側長得比較快？',['背光的那一側','向光的那一側','兩側一樣快','都沒有生長，只是失水'],0,['','如果向光側長得快，莖會被推往背光的方向。','兩側一樣快，莖就會直直長。','因水分改變而運動的，是含羞草那一類。'],'背光側的生長素較多，長得較快，就把莖推向光的方向。'],
+  ['下列哪一種現象的原理，和含羞草碰觸後閉合最接近？',['捕蠅草合起葉片捉蟲','黃瓜捲鬚纏住竹竿','根向下生長','莖向光彎曲'],0,['','這是向觸性，靠兩側生長速度不同，屬於生長運動。','這是向地性，屬於生長運動。','這是向光性，屬於生長運動。'],'兩者都是觸發運動：碰到就快速反應，之後還能恢復。'],
+  ['考試快遲到時，心跳變快、血糖上升。這時哪一種激素增加了？',['腎上腺素','胰島素','甲狀腺素','生長激素'],0,['','它會讓血糖下降，方向相反。','它調節平時的代謝，不是負責緊急狀況。','它和長高有關。'],'腎上腺素讓身體準備好應付緊急狀況。']]},
+
+{id:'u4',t:'呼吸與排泄',r:'6-1 呼吸運動與氣體恆定・6-2 排泄作用與水分恆定',html:
+ sec('6-1','呼吸運動與氣體恆定',
+  comic([['hmm','肺沒有肌肉，不會自己脹大。那空氣是怎麼進來的？','dot'],
+   ['joy','<b>胸腔先變大</b>，空氣才流進肺。負責的是橫膈和肋骨。','yel']])+
+  '<h4>把胸腔想成一個盒子</h4>'+fig(chest())+'<p class="note">盒子底部的粗線是橫膈。橫膈收縮時往下，盒子變大；舒張時往上，盒子變小。</p>'+
+  '<h4>空氣的路線</h4>'+flow(['鼻','咽','喉','氣管','支氣管','*肺泡'])+
+  '<h4>肺泡的氣體交換</h4>'+ul(['氧：肺泡 → 微血管','二氧化碳：微血管 → 肺泡','靠的是<b>擴散作用</b>，從濃度高的地方到濃度低的地方。'])+
+  '<h4>跑步後為什麼會喘</h4>'+flow(['細胞呼吸作用旺盛','血中二氧化碳變多','*腦幹','呼吸變快變深','二氧化碳排出'])+
+  '<h4>名字很像的兩件事</h4>'+table(['','呼吸運動','呼吸作用'],[['在哪裡','胸腔與肺','每個活細胞裡'],['做什麼','讓空氣進出肺','分解養分、釋放能量']],[22,38,40])+
+  '<p class="note">檢驗方法：二氧化碳使澄清石灰水變混濁；水使藍色氯化亞鈷試紙變粉紅色。</p>')+
+ sec('6-2','排泄作用與水分恆定',
+  comic([['n','身體用完蛋白質，會留下有毒的<b>氨</b>。','red'],
+   ['joy','<b>肝臟</b>把氨變成毒性較小的尿素。','dot','h','🔄'],['n','<b>腎臟</b>把尿素濾出來，變成尿。','dot','h','💧']])+
+  '<h4>尿液的路線</h4>'+flow(['血液','*腎臟（過濾、形成尿液）','輸尿管','膀胱（暫存）','尿道'])+
+  '<p class="note">腎臟先過濾血液，再把有用的物質和大部分水分收回血液，剩下的才是尿液。</p>'+
+  '<h4>含氮廢物的毒性</h4>'+table(['','毒性','誰排出'],[['氨','最強','多數魚類，直接排到水中'],['尿素','中間','人和其他哺乳類'],['尿酸','最弱、最省水','鳥類、多數爬蟲類']],[20,32,48])+
+  '<h4>水分恆定的迴路</h4>'+fig(loop('體內水分正常',[['水分不足','（流汗多、喝水少）'],['腦垂腺釋放的','ADH 變多'],['腎臟回收的','水分變多'],['尿少而濃','留住水分']],[['水分過多','（喝很多水）'],['腦垂腺釋放的','ADH 變少'],['腎臟回收的','水分變少'],['尿多而淡','排出水分']],'水分恆定的回饋迴路'))+
+  '<p class="note">ADH 是抗利尿激素。「抗利尿」就是「不要一直尿」，所以 ADH 多，尿就少。缺水時也會覺得口渴，提醒你喝水。</p>'),
+ trap:['吸氣時橫膈<b>收縮、下降</b>，肋骨<b>上舉</b>。不要以為吸氣是橫膈往上。','是胸腔先變大，空氣才進來；不是空氣把胸腔撐大。','運動後呼吸變快，主要是因為血中<b>二氧化碳變多</b>。','尿素在<b>肝臟</b>形成；尿液在<b>腎臟</b>形成；膀胱只負責暫存。','ADH 多 → 水分回收多 → 尿<b>少而濃</b>。','糞便是沒消化的殘渣，排便不算排泄作用。'],
+ q:[['吸氣的時候，身體發生什麼變化？',['橫膈下降，肋骨上舉，胸腔變大','橫膈上升，肋骨上舉，胸腔變大','橫膈下降，肋骨下降，胸腔變小','橫膈上升，肋骨下降，胸腔變小'],0,['','橫膈是盒子的底部，往上移會讓盒子變小。','肋骨下降時，胸腔會變小，空氣進不來。','這是呼氣的情形。'],'橫膈收縮下降、肋骨上舉，胸腔變大，空氣就流進肺。'],
+  ['跑完 800 公尺後呼吸又快又深，主要是因為血液中的什麼變多，刺激了腦幹？',['二氧化碳','氧','尿素','葡萄糖'],0,['','跑步時細胞用掉很多氧，血中的氧不會變多。','它由腎臟排出，和呼吸快慢沒有直接關係。','運動會消耗葡萄糖，而且它不是控制呼吸的主要訊號。'],'細胞的呼吸作用產生較多二氧化碳，腦幹偵測到後，讓呼吸變快變深。'],
+  ['大熱天打球流很多汗，又忘記喝水。身體會怎麼調節？',['ADH 變多，尿少而濃','ADH 變多，尿多而淡','ADH 變少，尿少而濃','ADH 變少，尿多而淡'],0,['','前半對了。ADH 會讓腎臟多回收水分，那尿會變多還是變少？','尿的變化對了，但要讓腎臟多回收水分，ADH 應該變多還是變少？','這是喝了很多水之後的情形。'],'缺水時 ADH 增加，腎臟回收較多水分，所以尿少而濃。'],
+  ['人體的尿素在哪裡形成？尿液又在哪裡形成？',['尿素在肝臟，尿液在腎臟','尿素在腎臟，尿液在膀胱','尿素在腎臟，尿液在肝臟','尿素在肝臟，尿液在膀胱'],0,['','膀胱只是暫時存放尿液的地方。','兩個對調了。把氨變成尿素的是哪個器官？','前半對了，但膀胱只負責暫存。'],'肝臟把氨轉變成尿素，腎臟過濾血液形成尿液，膀胱負責暫存。'],
+  ['下列哪一項屬於「排泄作用」？',['流汗排出水分和少量尿素','排出沒有消化的菜渣','吃壞肚子時嘔吐','唾腺分泌唾液'],0,['','菜渣沒有被細胞利用過，不是代謝廢物。','吐出來的是食物，不是代謝廢物。','唾液是消化液，不是廢物。'],'排泄作用排出的是細胞代謝產生的廢物，例如二氧化碳、尿素和多餘的水。']]},
+
+{id:'u5',t:'體溫與血糖',r:'6-3 體溫恆定與血糖恆定',html:
+ sec('6-3','體溫恆定',
+  comic([['hmm','夏天 35 度、冬天 12 度，我的體溫卻差不多。怎麼做到的？','dot'],
+   ['wow','太熱：血管<b>擴張</b>、流汗，把熱送出去。','red','h','🥵'],['n','太冷：血管<b>收縮</b>、發抖，把熱留住。','blu','h','🥶']])+
+  '<h4>體溫的迴路</h4>'+fig(loop('體溫正常',[['體溫上升'],['腦部的體溫','調節中樞'],['皮膚血管擴張','流汗增加'],['散熱變多','體溫下降']],[['體溫下降'],['腦部的體溫','調節中樞'],['皮膚血管收縮','肌肉顫抖'],['散熱變少','產熱變多']],'體溫恆定的回饋迴路'))+
+  '<h4>內溫動物 vs 外溫動物</h4>'+table(['','內溫動物','外溫動物'],[['體溫','大致維持穩定','隨環境改變'],['主要熱源','自己代謝產熱','環境，例如曬太陽'],['例子','鳥類、哺乳類','魚類、兩生類、爬蟲類']],[23,37,40]))+
+ sec('6-3','血糖恆定',
+  comic([['joy','剛吃完一大碗飯，血糖上升了。','yel'],
+   ['n','<b>胰島素</b>：把糖收進細胞，血糖<b class="b">下降</b>。','blu','h','⬇️'],['n','<b>升糖素</b>：把庫存放出來，血糖<b class="r">上升</b>。','red','h','⬆️']])+
+  '<h4>血糖的迴路</h4>'+fig(loop('血糖正常',[['血糖太高','（剛吃飽）'],['胰島分泌','胰島素變多'],['細胞利用葡萄糖','多的存成肝糖'],['血糖下降']],[['血糖太低','（肚子餓）'],['胰島分泌','升糖素變多'],['肝糖分解成','葡萄糖'],['血糖上升']],'血糖恆定的回饋迴路'))+
+  '<h4>三種激素比一比</h4>'+table(['激素','來自','血糖'],[['胰島素','胰島','<b class="b">下降</b>'],['升糖素','胰島','<b class="r">上升</b>'],['腎上腺素','腎上腺','<b class="r">上升</b>（緊急時）']],[34,28,38])+
+  '<p class="note">胰島素和升糖素作用相反、互相制衡，叫做<b>拮抗作用</b>。胰島素不足或作用不良時，血糖會太高，尿中可能出現葡萄糖，就是糖尿病。</p>'),
+ trap:['胰島素<b>降</b>血糖，升糖素<b>升</b>血糖。記法：升糖素的名字就寫著「升糖」。','胰島素和升糖素<b>都</b>來自胰島；肝糖則存在肝臟和肌肉，不是存在胰臟。','三種激素裡，只有胰島素會讓血糖下降。','外溫動物不是體溫一定低，而是體溫會<b>隨環境改變</b>。','太熱時皮膚血管<b>擴張</b>，臉會變紅；太冷時才收縮。'],
+ q:[['吃完午餐後，血糖上升。接下來身體會怎麼調節？',['胰島素增加，細胞利用並儲存葡萄糖','升糖素增加，細胞利用並儲存葡萄糖','胰島素增加，肝糖分解成葡萄糖','升糖素增加，肝糖分解成葡萄糖'],0,['','後半對了，但看看這個激素的名字，它會讓血糖往哪邊走？','前半對了，但肝糖分解會讓血糖更高。','這是肚子餓、血糖太低時的調節。'],'飯後胰島素增加，促進細胞利用葡萄糖，多的存成肝糖，血糖就下降。'],
+  ['胰島素和升糖素之間的關係是什麼？',['作用相反，互相制衡','作用相同，互相加強','胰島素會變成升糖素','兩者由不同的內分泌腺分泌'],0,['','一個降血糖、一個升血糖，方向不同。','它們是兩種不同的激素，不會互相轉變。','兩者都來自胰島。'],'作用相反、互相制衡，叫做拮抗作用，血糖才能維持穩定。'],
+  ['寒流來時，人體的哪一種反應可以減少熱量散失？',['皮膚血管收縮','皮膚血管擴張','汗液分泌增加','皮膚的血流量增加'],0,['','血管擴張會讓更多熱從皮膚散出去。','汗水蒸發會帶走熱，讓身體更冷。','血流量增加，散出去的熱也會增加。'],'血管收縮後，流到皮膚的血變少，散失的熱就變少。'],
+  ['把蜥蜴和麻雀從 30 °C 的房間移到 15 °C 的房間。過一段時間後，體溫會怎樣？',['蜥蜴明顯下降，麻雀大致不變','麻雀明顯下降，蜥蜴大致不變','兩者都明顯下降','兩者都大致不變'],0,['','兩個對調了。麻雀是鳥類，屬於哪一種？','其中一種動物可以自己產熱，維持體溫。','其中一種動物的體溫會跟著環境改變。'],'蜥蜴是外溫動物，體溫隨環境改變；麻雀是內溫動物，體溫大致穩定。'],
+  ['小明上午沒吃東西，但血糖沒有一直往下掉。主要原因是什麼？',['升糖素增加，使肝糖分解成葡萄糖','胰島素增加，使肝糖分解成葡萄糖','胰液增加，把葡萄糖送進血液','ADH 增加，使腎臟製造葡萄糖'],0,['','想讓血糖上升，應該是名字裡有「升糖」的那一個。','胰液是送到小腸的消化液，不調節血糖。','ADH 調節的是水分。'],'血糖偏低時，升糖素增加，把肝臟儲存的肝糖分解成葡萄糖，送進血液。']]}
+];
+
+var all='<section class="unit" id="all"><div class="uh"><span>4-4、第 5 章、第 6 章</span><h2>全範圍總整理表</h2></div><section class="sec">'+
+ table(['節次','一定要會','小心'],[
+ ['4-4<br>循環','體循環：左心室→主動脈→全身→大靜脈→右心房<br>肺循環：右心室→肺動脈→肺→肺靜脈→左心房<br>血壓：動脈＞微血管＞靜脈','肺動脈缺氧、肺靜脈含氧；流速最慢是微血管'],
+ ['5-1<br>刺激','刺激→受器→感覺神經元→中樞→運動神經元→動器→反應','腺體也是動器'],
+ ['5-2<br>神經','中樞：腦、脊髓<br>大腦想、小腦平衡、腦幹管心跳呼吸<br>縮手反射的中樞：脊髓','先縮手，後覺得燙；燙的感覺在大腦'],
+ ['5-3<br>內分泌','激素經血液運送，慢而持久<br>神經快而短','胰島素進血液，胰液走導管到小腸'],
+ ['5-4<br>行為','本能：生來就會；學習：靠經驗<br>向性：生長，慢<br>觸發運動：水分改變，快','向光彎曲是背光側長得快；根向下、莖向上'],
+ ['6-1<br>呼吸','吸氣：橫膈收縮下降、肋骨上舉、胸腔變大<br>呼氣：相反','呼吸變快主因是二氧化碳變多，由腦幹控制'],
+ ['6-2<br>排泄','肝臟：氨→尿素<br>腎臟→輸尿管→膀胱→尿道<br>毒性：氨＞尿素＞尿酸','ADH 多→回收多→尿少而濃；排便不算排泄'],
+ ['6-3<br>體溫','熱：血管擴張、流汗<br>冷：血管收縮、顫抖','外溫動物是體溫會變，不是一定低'],
+ ['6-3<br>血糖','胰島素：降血糖<br>升糖素、腎上腺素：升血糖','胰島素與升糖素互相拮抗，都來自胰島']],[19,48,33])+
+ '</section>'+'<section class="sec">'+comic([['joy','看完了！測驗裡答錯過的題目，回去找那一節的圖再看一次，會比重讀全部有用。','yel']])+'</section><a class="back" href="../index.html">回首頁</a></section>';
+
+document.getElementById('main').innerHTML=U.map(function(u,i){
+  return '<section class="unit" id="'+u.id+'"><div class="uh"><span>單元 '+(i+1)+'｜'+u.r+'</span><h2>'+u.t+'</h2></div>'+u.html+
+   '<div class="trap"><h3>易錯陷阱</h3>'+ul(u.trap)+'</div><div class="quiz" data-u="'+i+'"></div></section>';
+}).join('')+all;
+
+/* ---------- 測驗：點了才公布，答錯給提示再試，不扣分 ---------- */
+var got={},TOTAL=U.reduce(function(n,u){return n+u.q.length;},0);
+document.getElementById('tot').textContent=TOTAL;
+function paint(){document.getElementById('sc').textContent=Object.keys(got).length;}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function build(host){
+  var ui=+host.dataset.u,qs=U[ui].q;
+  qs.forEach(function(_,i){delete got[ui+'-'+i];});
+  host.innerHTML='<h3>小測驗</h3><p class="note" style="margin:2px 0 0">'+qs.length+' 題。答錯不扣分，看完提示再試一次。</p>';
+  var end=document.createElement('div');end.className='end';end.innerHTML='<span></span><button type="button">重做這單元</button>';
+  function sum(){var n=qs.filter(function(_,i){return got[ui+'-'+i];}).length;end.firstChild.textContent=n===qs.length?'全部答對，完成！':'這單元答對 '+n+'／'+qs.length+' 題';paint();}
+  qs.forEach(function(q,i){
+    var d=document.createElement('div');d.className='q';d.innerHTML='<p>'+(i+1)+'. '+q[0]+'</p>';
+    var fb=document.createElement('div');fb.className='fb';fb.setAttribute('aria-live','polite');
+    shuffle(q[1].map(function(_,k){return k;})).forEach(function(k){
+      var b=document.createElement('button');b.type='button';b.className='opt';b.textContent=q[1][k];
+      b.addEventListener('click',function(){
+        if(k===q[2]){b.classList.add('ok');b.textContent='✓ '+q[1][k];d.querySelectorAll('.opt').forEach(function(o){o.disabled=true;});
+          fb.className='fb ok';fb.innerHTML='<b>答對了！</b>'+q[4];got[ui+'-'+i]=1;sum();}
+        else{b.classList.add('no');b.textContent='✗ '+q[1][k];b.disabled=true;fb.className='fb try';fb.innerHTML='<b>還不是這個。</b>提示：'+q[3][k]+'再選一次。';}
+      });
+      d.appendChild(b);
+    });
+    d.appendChild(fb);host.appendChild(d);
+  });
+  end.lastChild.addEventListener('click',function(){build(host);host.scrollIntoView();});
+  host.appendChild(end);sum();
+}
+document.querySelectorAll('.quiz').forEach(build);
+
+/* 路線圖切換 */
+document.getElementById('seg').addEventListener('click',function(e){
+  var b=e.target.closest('button');if(!b)return;
+  document.getElementById('route').dataset.v=b.dataset.v;
+  [].forEach.call(this.children,function(x){x.setAttribute('aria-pressed',x===b);});
+});
+/* 導覽列標出目前單元 */
+var links=[].slice.call(document.querySelectorAll('.nav a')),wait=0;
+function spy(){wait=0;var cur=links[0];links.forEach(function(a){if(document.querySelector(a.getAttribute('href')).getBoundingClientRect().top<180)cur=a;});links.forEach(function(a){a.classList.toggle('on',a===cur);});}
+addEventListener('scroll',function(){if(!wait)wait=requestAnimationFrame(spy);},{passive:true});spy();
+if(location.hash){var t=document.getElementById(location.hash.slice(1));if(t)t.scrollIntoView();}
+})();
+</script>
+<script>if('serviceWorker' in navigator)addEventListener('load',function(){navigator.serviceWorker.register('../sw.js').catch(function(){});});</script>
+</body>
+</html>

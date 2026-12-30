@@ -26,11 +26,22 @@ h2{font-size:18px;margin:8px 0 10px;font-weight:900}
 .card .go{margin-left:auto;font-size:22px;color:#9aa5b1}
 .soon{opacity:.55;border-left-color:#c9d1da}
 .tip{background:#fff;border-radius:16px;padding:14px 16px;font-size:14.5px;color:#333}
+/* 更新提示：只有大改版（v2、v3…）才出現一次 */
+.upd{display:flex;gap:12px;align-items:center;background:#fff8d9;border:1.5px solid #f1d56a;border-radius:16px;padding:12px 14px;margin-bottom:12px;font-size:15px}
+.upd[hidden]{display:none}
+.upd b{display:block}
+.upd button{flex:none;min-height:44px;padding:0 14px;border:0;border-radius:10px;background:#3d4a57;color:#fff;font:inherit;font-weight:700;cursor:pointer}
 </style>
 </head>
 <body>
-<header><span class="ver">v1.1</span><div><h1>國一上 第三次段考複習</h1><p>用手機看重點、做練習，按「我已完成」記錄進度</p></div></header>
+<header><span class="ver">v2.0</span><div><h1>國一上 第三次段考複習</h1><p>用手機看重點、做練習，按「我已完成」記錄進度</p></div></header>
 <main>
+  <div class="upd" id="upd" hidden><div><b>v2.0 更新</b>新增「生物圖解講義」，用漫畫和圖表複習。原本的單元、錯題本和進度都沒有變。</div><button type="button">知道了</button></div>
+  <a class="card" href="bio3/index.html" style="--c:#c93434">
+    <div class="ic">圖</div>
+    <div><b>生物圖解講義</b><span>漫畫帶讀＋圖表＋25 題小測驗：4-4、第 5 章、第 6 章，最後有一頁總整理表</span></div>
+    <div class="go">›</div>
+  </a>
   <a class="card" href="review.html" style="--c:#d8433b">
     <div class="ic">本</div>
     <div><b>我的錯題本</b><span id="revtxt">答錯的題目、標記的單元都在這裡</span></div>
@@ -76,6 +87,15 @@ h2{font-size:18px;margin:8px 0 10px;font-weight:900}
   Object.keys(w).forEach(function(k){if(k.indexOf('exam3-')===0&&!w[k].fixed)n++;});
   Object.keys(mk).forEach(function(k){if(k.indexOf('exam3:')===0)m++;});
   if(n||m)document.getElementById('revtxt').textContent='待訂正 '+n+' 題・標記 '+m+' 個單元';}catch(e){}})();
+</script><script>
+/* 大改版才把 MAJOR 加 1；第一次來的人不用看更新提示 */
+(function(){var MAJOR='2',K='study-notes-major';try{
+  var seen=localStorage.getItem(K),old=localStorage.getItem('study-notes-v1');
+  if(seen===MAJOR)return;
+  if(!seen&&!old){localStorage.setItem(K,MAJOR);return;}
+  var u=document.getElementById('upd');u.hidden=false;
+  u.querySelector('button').addEventListener('click',function(){u.hidden=true;try{localStorage.setItem(K,MAJOR);}catch(e){}});
+}catch(e){}})();
 </script><script>if('serviceWorker' in navigator)addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});</script>
 </body>
 </html>

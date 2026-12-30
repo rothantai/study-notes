@@ -4,6 +4,7 @@ const SITE = 'study-notes';            // both study sites share one origin, so 
 const FILES = [
   'index.html',
   'review.html',
+  'bio3/index.html',
   'exam3/index.html',
   'exam3/test.html',
   'data/exam3-g7a.json',
