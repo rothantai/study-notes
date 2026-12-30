@@ -27,6 +27,7 @@ svg text{font-family:inherit;fill:var(--ink)}
 .nav a{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:8px;background:#eef2f6;color:var(--ink);font-size:15px;font-weight:700;text-decoration:none}
 .nav a.on{background:var(--yel)}
 
+.ver{position:absolute;right:16px;font-size:11px;line-height:16px;color:#9aa5b3}
 main{max-width:680px;margin:0 auto;padding:16px 16px 48px}
 .unit{margin-bottom:36px}
 .uh{background:var(--ink);color:#fff;border-radius:14px;padding:14px 16px;margin-bottom:14px}
@@ -76,6 +77,7 @@ h4{margin:22px 0 8px;font-size:17px;font-weight:900;line-height:1.45}
 .hide{display:none}
 #route .ch{opacity:0;transition:opacity .2s}
 #route .ch.on{opacity:1}
+#reflex.run .st:not(.on)>rect{fill:#fff}   /* 播放中拿掉底色，只有走到的那一格會亮 */
 #reflex .on>rect{fill:var(--yel);stroke-width:4.5}
 table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:15px;line-height:1.55}
 th,td{border:1.5px solid var(--line);padding:7px 6px;text-align:left;vertical-align:top}
@@ -120,6 +122,7 @@ ul.k li{margin:5px 0}
   <marker id="a-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c93434"/></marker>
   <marker id="a-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2459b8"/></marker>
 </defs></svg>
+<span class="ver">v2.3</span><!-- 版本號：和首頁一起遞增 -->
 <main id="main"></main>
 
 <script>
@@ -204,9 +207,9 @@ function reflex(){
   s+='<g class="st">'+box(204,64,110,66,['大腦','「好燙！」'],{f:'#e7effc',s:BLUE,z:15})+'</g>'+P('M158 205H259V134',BLUE,{dash:1})+T(236,228,'訊息繼續往上傳',{z:14.5,c:BLUE})+T(236,246,'比縮手晚一點到',{z:14.5,c:BLUE});
   s+=box(195,14,124,30,'先縮手，後覺得燙',{f:'#fff6d3',z:14});
   /* 手臂：上臂固定，前臂繞手肘轉，肌肉收縮時變短變粗 */
-  s+='<path d="M212 382q-5-5 0-10t0-10M224 382q-5-5 0-10t0-10" fill="none" stroke="'+RED+'" stroke-width="2.5" stroke-linecap="round"/><path d="M184 386h48l-5 20h-38z" fill="#566072" stroke="'+INK+'" stroke-width="2" stroke-linejoin="round"/>'+P('M194 366Q190 338 208 324');
+  s+='<path d="M212 382q-5-5 0-10t0-10M224 382q-5-5 0-10t0-10" fill="none" stroke="'+RED+'" stroke-width="2.5" stroke-linecap="round"/><path d="M184 386h48l-5 20h-38z" fill="#566072" stroke="'+INK+'" stroke-width="2" stroke-linejoin="round"/>'+'<g id="lift">'+P('M194 366Q190 338 208 324')+'</g>';
   function limb(d,w){return '<path d="'+d+'" stroke="'+INK+'" stroke-width="'+w+'" stroke-linecap="round"/><path d="'+d+'" stroke="#fff" stroke-width="'+(w-5)+'" stroke-linecap="round"/>';}
-  s+=limb('M288 294V372',30)+'<ellipse id="muscle" cx="279" cy="330" rx="15" ry="21" fill="#fdeaea" stroke="'+RED+'" stroke-width="3"/><g id="fore" transform="rotate(40 288 372)">'+limb('M288 372H222',22)+'<circle cx="208" cy="372" r="12" fill="#fff" stroke="'+INK+'" stroke-width="2.5"/></g>'+T(242,427,'肌肉收縮，手縮回');
+  s+=limb('M288 294V372',30)+'<ellipse id="muscle" cx="279" cy="330" rx="15" ry="21" fill="#fdeaea" stroke="'+RED+'" stroke-width="3"/><g id="fore" transform="rotate(40 288 372)">'+limb('M288 372H222',22)+'<circle cx="208" cy="372" r="12" fill="#fff" stroke="'+INK+'" stroke-width="2.5"/></g>'+'<g id="armtx">'+T(242,427,'肌肉收縮，手縮回')+'</g>';
   s+='<circle id="sig" class="hide" r="7" fill="'+RED+'" stroke="#fff" stroke-width="2"/><circle id="sig2" class="hide" r="7" fill="'+BLUE+'" stroke="#fff" stroke-width="2"/>';
   return svg(320,434,'縮手反射流程：刺激、受器、感覺神經元、脊髓、運動神經元、動器、縮手；另一路由脊髓傳到大腦產生燙的感覺。先縮手，後覺得燙',s,'id="reflex"');
 }
@@ -430,7 +433,7 @@ function player(id,idle,o){
     players.forEach(function(p){if(p!==me)p.pause();});   /* 一次只動一個 */
     live=true;last=performance.now();say(o.draw(t));raf=requestAnimationFrame(tick);label();
   }
-  function replay(){reset();play();}
+  function replay(){if(o.start){pause();live=false;t=0;o.start();}else reset();play();}
   btn[0].addEventListener('click',function(){raf?pause():play();});
   btn[1].addEventListener('click',replay);
   if('IntersectionObserver' in window)new IntersectionObserver(function(e){if(!e[e.length-1].isIntersecting&&raf)pause();}).observe(el);
@@ -478,11 +481,18 @@ $('seg').addEventListener('click',function(e){
   var st=document.querySelectorAll('#reflex .st'),sig=$('sig'),sig2=$('sig2'),
     say=['刺激：手碰到燙鍋','受器：皮膚接受刺激','感覺神經元：把訊息傳向脊髓','中樞：脊髓直接下命令，同時往大腦傳','運動神經元：把命令傳向肌肉','動器：手臂肌肉收縮','反應：手縮回來了！大腦還沒收到'];
   function on(k){[].forEach.call(st,function(g,i){g.classList.toggle('on',i===k);});}
-  function arm(b){$('fore').setAttribute('transform','rotate('+40*b+' 288 372)');set($('muscle'),{rx:10+5*b,ry:27-6*b});}
+  function arm(b){
+    $('fore').setAttribute('transform','rotate('+40*b+' 288 372)');set($('muscle'),{rx:10+5*b,ry:27-6*b});
+    show($('lift'),b>0);var x=$('armtx').firstChild,w=b>0?'肌肉收縮，手縮回':'手碰到燙鍋';if(x.textContent!==w)x.textContent=w;
+  }
+  function start(){$('reflex').classList.add('run');on(-1);show(sig,false);show(sig2,false);arm(0);}   /* 起始畫面：手在鍋上、沒有任何高亮 */
   player('an-reflex','按「播放動畫」，看訊號怎麼走。',{
     done:'先縮手，後覺得燙。按「重播」再看一次。',
-    dur:function(){return 10;},
+    dur:function(){return 10.6;},
+    start:start,
     draw:function(t){
+      t-=.6;if(t<0){start();return '步驟 1／7　'+say[0];}   /* 先停在起始畫面 0.6 秒 */
+      $('reflex').classList.add('run');
       var y=85+60*Math.min(4,Math.max(0,t-1.6)),i=t<1?0:t>=6.2?6:Math.floor((y+5)/60),far=clamp((t-3.9)/3.9)*187;
       show(sig,t>=1&&t<6.2);set(sig,{cx:143,cy:y});
       show(sig2,t>=3.9&&t<7.8);set(sig2,{cx:143+Math.min(far,116),cy:205-Math.max(0,far-116)});
@@ -490,7 +500,7 @@ $('seg').addEventListener('click',function(e){
       if(t>=7.8){on(7);return '大腦：這時才覺得「好燙！」先縮手，後覺得燙';}
       on(i);return '步驟 '+(i+1)+'／7　'+say[i];
     },
-    rest:function(){on(-1);show(sig,false);show(sig2,false);arm(1);}
+    rest:function(){$('reflex').classList.remove('run');on(-1);show(sig,false);show(sig2,false);arm(1);}
   });
 })();
 
