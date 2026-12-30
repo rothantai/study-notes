@@ -18,7 +18,7 @@ svg text{font-family:inherit;fill:var(--ink)}
 
 /* 頂列 */
 .top{position:sticky;top:0;z-index:10;background:#fff;border-bottom:3px solid var(--ink)}
-.top>div{max-width:680px;margin:0 auto;padding:0 16px}
+.top>div,.top>nav{max-width:680px;margin:0 auto;padding:0 16px}
 .row{display:flex;align-items:center;gap:8px}
 .home{display:inline-flex;align-items:center;min-height:44px;font-size:15px;font-weight:700;color:var(--ink);text-decoration:none;white-space:nowrap}
 .score{margin-left:auto;font-size:15px;font-weight:700;white-space:nowrap}
@@ -67,7 +67,7 @@ h4{margin:22px 0 8px;font-size:17px;font-weight:900;line-height:1.45}
 .seg button{min-height:44px;border:2px solid var(--ink);border-radius:10px;background:#fff;font-size:15px;font-weight:700;padding:0 4px}
 .seg button[aria-pressed=true]{background:var(--ink);color:#fff}
 #route g{transition:opacity .2s}
-#route[data-v=lung] .body,#route[data-v=body] .lung{opacity:.13}
+#route[data-v=lung] .body,#route[data-v=body] .lung,#route:not([data-v=""]) .mid{opacity:.13}
 table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:15px;line-height:1.55}
 th,td{border:1.5px solid var(--line);padding:7px 6px;text-align:left;vertical-align:top}
 thead th{background:var(--ink);color:#fff;border-color:var(--ink)}
@@ -161,15 +161,14 @@ function route(){
   function tri(x,y,d,c){return '<path d="M-7 5L0 -6L7 5z" fill="#fff" stroke="'+c+'" stroke-width="2" transform="translate('+x+' '+y+') rotate('+d+')"/>';}
   function st(x,y,c){return '<circle cx="'+x+'" cy="'+y+'" r="9" fill="#fff" stroke="'+c+'" stroke-width="4"/>';}
   function ln(d,c){return P(d,c,{w:7,no:1});}
-  function L(y,n,s){return T(76,y+(s?-1:5),n,{a:'start',z:15,w:900})+(s?T(76,y+15,s,{a:'start',z:12.5,c:BLUE}):'');}
-  function R(y,n,s){return T(244,y+(s?-1:5),n,{a:'end',z:15,w:900})+(s?T(244,y+15,s,{a:'end',z:12.5,c:RED}):'');}
+  function L(y,n,s){return T(76,y+(s?-1:5),n,{a:'start',z:15,w:900})+(s?T(76,y+17,s,{a:'start',z:14.5,c:BLUE}):'');}
+  function R(y,n,s){return T(244,y+(s?-1:5),n,{a:'end',z:15,w:900})+(s?T(244,y+17,s,{a:'end',z:14.5,c:RED}):'');}
   var s='<rect x="28" y="168" width="264" height="134" rx="14" fill="#fff6d3" stroke="#1c2130" stroke-width="2" stroke-dasharray="6 5"/>'+T(160,232,'心',{z:16,w:900})+T(160,253,'臟',{z:16,w:900});
-  s+='<g>'+ln('M60 275V195',BLUE)+ln('M260 195V275',RED)+tri(60,235,0,BLUE)+tri(260,235,180,RED)+'</g>';
+  s+='<g class="mid">'+ln('M60 275V195',BLUE)+ln('M260 195V275',RED)+tri(60,235,0,BLUE)+tri(260,235,180,RED)+'</g>';
   s+='<g class="lung">'+ln('M60 195V74Q60 50 84 50H160',BLUE)+ln('M160 50H236Q260 50 260 74V195',RED)+tri(60,157,0,BLUE)+tri(110,50,90,BLUE)+tri(210,50,90,RED)+tri(260,157,180,RED)+
-    st(160,50,INK)+st(60,120,BLUE)+st(260,120,RED)+T(160,26,'肺部微血管',{z:15,w:900})+T(160,80,'放出二氧化碳',{z:12.5})+T(160,96,'得到氧',{z:12.5})+L(120,'肺動脈','缺氧血')+R(120,'肺靜脈','含氧血')+'</g>';
+    st(160,50,INK)+st(60,120,BLUE)+st(260,120,RED)+T(160,26,'肺部微血管',{z:15,w:900})+T(160,80,'放出二氧化碳',{z:14.5})+T(160,97,'得到氧',{z:14.5})+L(120,'肺動脈','缺氧血')+R(120,'肺靜脈','含氧血')+st(60,195,BLUE)+st(260,195,RED)+L(195,'右心室')+R(195,'左心房')+'</g>';
   s+='<g class="body">'+ln('M260 275V396Q260 420 236 420H160',RED)+ln('M160 420H84Q60 420 60 396V275',BLUE)+tri(260,315,180,RED)+tri(210,420,270,RED)+tri(110,420,270,BLUE)+tri(60,315,0,BLUE)+
-    st(160,420,INK)+st(260,350,RED)+st(60,350,BLUE)+T(160,452,'全身微血管',{z:15,w:900})+T(160,382,'送出氧和養分',{z:12.5})+T(160,398,'收回二氧化碳',{z:12.5})+L(350,'大靜脈','缺氧血')+R(350,'主動脈','含氧血')+'</g>';
-  s+=st(60,275,BLUE)+st(60,195,BLUE)+st(260,195,RED)+st(260,275,RED)+L(275,'右心房')+L(195,'右心室')+R(195,'左心房')+R(275,'左心室');
+    st(160,420,INK)+st(260,350,RED)+st(60,350,BLUE)+T(160,452,'全身微血管',{z:15,w:900})+T(160,386,'送出氧和養分',{z:14.5})+T(160,403,'收回二氧化碳',{z:14.5})+L(350,'大靜脈','缺氧血')+R(350,'主動脈','含氧血')+st(60,275,BLUE)+st(260,275,RED)+L(275,'右心房')+R(275,'左心室')+'</g>';
   return '<div class="seg" id="seg"><button type="button" data-v="" aria-pressed="true">全部</button><button type="button" data-v="lung" aria-pressed="false">肺循環</button><button type="button" data-v="body" aria-pressed="false">體循環</button></div>'+svg(320,466,'血液循環路線圖：右心室經肺動脈、肺部微血管、肺靜脈到左心房；左心室經主動脈、全身微血管、大靜脈到右心房',s,'id="route" data-v=""');
 }
 /* 心臟 2×2 方格 */
@@ -187,7 +186,7 @@ function heart(){
 function reflex(){
   var a=[['刺激：碰到燙鍋'],['受器：皮膚'],['感覺神經元'],['中樞：脊髓'],['運動神經元'],['動器：手臂肌肉'],['反應：手縮回']],s='';
   a.forEach(function(l,i){var y=4+i*60;s+=box(6,y,150,42,l,{f:i===3?YEL:i===6?'#e5f5ec':'#fff'});if(i<6)s+=P('M81 '+(y+43)+'V'+(y+59));});
-  s+=box(204,64,110,66,['大腦','「好燙！」'],{f:'#e7effc',s:BLUE,z:15})+P('M158 205H259V134',BLUE,{dash:1})+T(236,228,'訊息繼續往上傳',{z:13,c:BLUE})+T(236,246,'比縮手晚一點到',{z:13,c:BLUE});
+  s+=box(204,64,110,66,['大腦','「好燙！」'],{f:'#e7effc',s:BLUE,z:15})+P('M158 205H259V134',BLUE,{dash:1})+T(236,228,'訊息繼續往上傳',{z:14.5,c:BLUE})+T(236,246,'比縮手晚一點到',{z:14.5,c:BLUE});
   return svg(320,412,'縮手反射流程：刺激、受器、感覺神經元、脊髓、運動神經元、動器、縮手；另一路由脊髓傳到大腦產生燙的感覺',s);
 }
 /* 內分泌腺位置 */
@@ -195,7 +194,7 @@ function glands(){
   var f='#dbe4ee',s='<g fill="'+f+'"><circle cx="160" cy="42" r="30"/><rect x="149" y="64" width="22" height="30"/><rect x="118" y="88" width="84" height="158" rx="26"/><rect x="92" y="98" width="20" height="140" rx="10"/><rect x="208" y="98" width="20" height="140" rx="10"/><rect x="121" y="212" width="36" height="150" rx="17"/><rect x="163" y="212" width="36" height="150" rx="17"/></g>';
   function d(x,y){return '<circle cx="'+x+'" cy="'+y+'" r="5.500" fill="'+RED+'" stroke="#fff" stroke-width="1.500"/>';}
   function lab(side,y,px,py,n,h){var L=side==='L',x=L?4:242;
-    return P('M'+(L?x+n.length*15+5:238)+' '+(y-5)+'L'+px+' '+py,INK,{w:1.5,no:1})+T(x,y,n,{a:'start',z:15,w:900})+h.map(function(t,i){return T(x,y+17+i*16,t,{a:'start',z:12.5,w:500});}).join('');}
+    return P('M'+(L?x+n.length*15+5:238)+' '+(y-5)+'L'+px+' '+py,INK,{w:1.5,no:1})+T(x,y,n,{a:'start',z:15,w:900})+h.map(function(t,i){return T(x,y+18+i*17,t,{a:'start',z:14.5,w:500});}).join('');}
   s+=lab('R',34,160,46,'腦垂腺',['生長激素'])+lab('L',78,155,82,'甲狀腺',['甲狀腺素'])+lab('R',98,166,87,'副甲狀腺',['副甲狀腺素'])+lab('L',152,143,160,'腎上腺',['腎上腺素'])+lab('R',178,168,182,'胰島',['胰島素','升糖素'])+lab('L',232,146,222,'卵巢（女）',['雌性激素'])+lab('R',262,160,250,'睪丸（男）',['雄性激素']);
   s+=d(160,46)+d(155,82)+d(166,87)+d(143,160)+d(177,160)+d(168,182)+d(146,222)+d(174,222)+d(160,250);
   return svg(320,368,'內分泌腺位置示意圖',s);
@@ -230,7 +229,7 @@ var U=[
   comic([['joy','我是麻糬。今天跟著一滴血，把身體繞一圈！','yel'],
    ['hmm','動脈裡，流的都是含氧血？','dot','h','🤔'],['wow','不對！要看它<b>離開</b>還是<b>回到</b>心臟。','red','h','❗'],
    ['n','離開心臟的是<b>動脈</b>，回到心臟的是<b>靜脈</b>。所以肺動脈雖然叫動脈，裡面卻是<b class="b">缺氧血</b>。','blu']])+
-  '<h4>心臟的四個房間</h4>'+fig(heart())+'<p class="note">這是你面對別人時看到的心臟，所以圖的左邊是「右」心。黑色斜線是瓣膜，只讓血往一個方向流，防止倒流。左心室要把血送到全身，所以肌肉壁最厚。</p>'+
+  '<h4>心臟的四個房間</h4>'+fig(heart())+'<p class="note">這是你面對別人時看到的心臟，所以圖的左邊是「右」心。黑色斜線是瓣膜，只讓血往一個方向流，防止倒流。左心室要把血送到全身，所以肌肉壁最厚。這張圖只看血流方向；真正的動脈是從心臟上方離開的。</p>'+
   '<h4>血液走的路線</h4>'+fig(route())+'<p class="note">點上面的按鈕，可以只看其中一條。<span class="b">藍色</span>是含氧少的血，<span class="r">紅色</span>是含氧多的血。這張圖只看順序，不是真正的位置。</p>'+
   '<h4>三種血管比一比</h4>'+table(['','動脈','微血管','靜脈'],[['血流方向','離開心臟','連接動脈與靜脈','回到心臟'],['管壁','厚、有彈性','最薄，只有一層細胞','較薄、彈性小'],['血壓','<b class="r">最高</b>','中間','最低'],['血流速度','最快','<b>最慢</b>','中間'],['特色','摸得到脈搏','交換物質的地方','有瓣膜防止倒流']],[19,27,27,27])+
   '<h4>血壓的兩個數字</h4>'+ul(['<b>收縮壓</b>：心室收縮、把血擠出去時的壓力，數字較大。','<b>舒張壓</b>：心室舒張、放鬆時的壓力，數字較小。','例如 110／70，收縮壓是 110，舒張壓是 70，單位是毫米汞柱。'])+
@@ -318,7 +317,7 @@ var U=[
  sec('6-3','體溫恆定',
   comic([['hmm','夏天 35 度、冬天 12 度，我的體溫卻差不多。怎麼做到的？','dot'],
    ['wow','太熱：血管<b>擴張</b>、流汗，把熱送出去。','red','h','🥵'],['n','太冷：血管<b>收縮</b>、發抖，把熱留住。','blu','h','🥶']])+
-  '<h4>體溫的迴路</h4>'+fig(loop('體溫正常',[['體溫上升'],['腦部的體溫','調節中樞'],['皮膚血管擴張','流汗增加'],['散熱變多','體溫下降']],[['體溫下降'],['腦部的體溫','調節中樞'],['皮膚血管收縮','肌肉顫抖'],['散熱變少','產熱變多']],'體溫恆定的回饋迴路'))+
+  '<h4>體溫的迴路</h4>'+fig(loop('體溫正常',[['體溫上升'],['腦部的體溫','調節中樞'],['皮膚血管擴張','流汗增加'],['散熱變多','體溫下降']],[['體溫下降'],['腦部的體溫','調節中樞'],['皮膚血管收縮','肌肉顫抖'],['散熱少、產熱多','體溫上升']],'體溫恆定的回饋迴路'))+
   '<h4>內溫動物 vs 外溫動物</h4>'+table(['','內溫動物','外溫動物'],[['體溫','大致維持穩定','隨環境改變'],['主要熱源','自己代謝產熱','環境，例如曬太陽'],['例子','鳥類、哺乳類','魚類、兩生類、爬蟲類']],[23,37,40]))+
  sec('6-3','血糖恆定',
   comic([['joy','剛吃完一大碗飯，血糖上升了。','yel'],
@@ -360,7 +359,7 @@ function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()
 function build(host){
   var ui=+host.dataset.u,qs=U[ui].q;
   qs.forEach(function(_,i){delete got[ui+'-'+i];});
-  host.innerHTML='<h3>小測驗</h3><p class="note" style="margin:2px 0 0">'+qs.length+' 題。答錯不扣分，看完提示再試一次。</p>';
+  host.innerHTML='<h3>小測驗</h3><p class="note" style="margin:2px 0 0">'+qs.length+' 題。答錯不扣分，看完提示再試一次。這裡的測驗不會存檔，也不會放進錯題本。</p>';
   var end=document.createElement('div');end.className='end';end.innerHTML='<span></span><button type="button">重做這單元</button>';
   function sum(){var n=qs.filter(function(_,i){return got[ui+'-'+i];}).length;end.firstChild.textContent=n===qs.length?'全部答對，完成！':'這單元答對 '+n+'／'+qs.length+' 題';paint();}
   qs.forEach(function(q,i){
