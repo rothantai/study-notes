@@ -79,6 +79,8 @@ h4{margin:22px 0 8px;font-size:17px;font-weight:900;line-height:1.45}
 #route .ch.on{opacity:1}
 #reflex.run .st:not(.on)>rect{fill:#fff}   /* 播放中拿掉底色，只有走到的那一格會亮 */
 #reflex .on>rect{fill:var(--yel);stroke-width:4.5}
+.lp.run .st:not(.on)>rect{fill:#fff}
+.lp .on>rect{fill:var(--yel);stroke-width:4.5}
 table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:15px;line-height:1.55}
 th,td{border:1.5px solid var(--line);padding:7px 6px;text-align:left;vertical-align:top}
 thead th{background:var(--ink);color:#fff;border-color:var(--ink)}
@@ -122,7 +124,7 @@ ul.k li{margin:5px 0}
   <marker id="a-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c93434"/></marker>
   <marker id="a-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2459b8"/></marker>
 </defs></svg>
-<span class="ver">v2.3</span><!-- 版本號：和首頁一起遞增 -->
+<span class="ver">v2.4</span><!-- 版本號：和首頁一起遞增 -->
 <main id="main"></main>
 
 <script>
@@ -237,18 +239,47 @@ function chest(){
   s='<g id="chs">'+s+'</g><g id="chm" class="hide">'+m+'</g>';
   return svg(320,230,'吸氣時橫膈下降、胸腔變大；呼氣時橫膈上升、胸腔變小',s);
 }
-/* 回饋迴路：中間是正常，左右各走一圈回來 */
-function loop(center,left,right,label){
-  var n=Math.max(left.length,right.length),s='',top=66,h=52,gap=20,H=top+n*(h+gap)+6;
-  s+=box(48,4,224,36,center,{f:YEL,z:16});
+/* 回饋迴路：中間是正常，左右各走一圈回來。x = {id,h,s} 時可播放：方框能逐格亮起，下方多一塊高 h 的圖 */
+function loop(center,left,right,label,x){
+  var n=Math.max(left.length,right.length),s='',top=66,h=52,gap=20,H=top+n*(h+gap)+6,A=x?'<g class="st">':'',Z=x?'</g>':'';
+  s+=A+box(48,4,224,36,center,{f:YEL,z:16})+Z;
   [[left,24,RED,'#fdeaea',9,46],[right,166,BLUE,'#e7effc',311,274]].forEach(function(c){
     var x=c[1],w=130,m=x+w/2;
     s+=P('M'+m+' 42V'+(top-2),c[2]);
-    c[0].forEach(function(t,i){var y=top+i*(h+gap);s+=box(x,y,w,h,t,{f:i?'#fff':c[3],s:c[2]});
+    c[0].forEach(function(t,i){var y=top+i*(h+gap);s+=A+box(x,y,w,h,t,{f:i?'#fff':c[3],s:c[2]})+Z;
       if(i<c[0].length-1)s+=P('M'+m+' '+(y+h+1)+'V'+(y+h+gap-1),c[2]);
       else{var out=x<100?x:x+w;s+=P('M'+out+' '+(y+h/2)+'H'+c[4]+'V22H'+c[5],c[2]);}});
   });
-  return svg(320,H-gap,label,s);
+  return x?svg(320,H-gap+x.h,label,s+x.s,'id="'+x.id+'" class="lp"'):svg(320,H-gap,label,s);
+}
+/* 血糖迴路下方：中間是血糖數值條，左右是兩種激素 */
+function gluPanel(){
+  function card(id,x,n,w,c,d){return '<g id="'+id+'">'+box(x,362,108,58,'')+T(x+44,386,n,{z:15,w:900})+T(x+44,407,w,{c:c})+P(d,c,{w:4})+'</g>';}
+  return T(156,354,'血糖',{z:15,w:900})+'<rect x="128" y="362" width="24" height="87" rx="6" fill="#fff"/><rect id="glv" x="128" width="24" rx="6" fill="#f29a4a"/>'+
+    '<path d="M128 391H152M128 420H152" stroke="'+INK+'" stroke-width="1.5" stroke-dasharray="4 3"/><rect x="128" y="362" width="24" height="87" rx="6" fill="none" stroke="'+INK+'" stroke-width="2.5"/>'+
+    T(157,382,'太高',{a:'start',c:RED})+T(157,411,'正常',{a:'start'})+T(157,440,'太低',{a:'start',c:BLUE})+
+    card('ins',8,'胰島素','降血糖',BLUE,'M102 376V408')+card('gcg',204,'升糖素','升血糖',RED,'M298 408V376')+
+    '<g id="anta">'+T(62,443,'作用相反',{w:900})+T(258,443,'互相拮抗',{w:900})+'</g>';
+}
+/* 水分迴路下方：靜態是兩杯尿的對照，播放時換成三個數值條 */
+var UR=[[201,138,18],[240,200,60],[252,240,170]];   /* 尿的顏色：濃、平時、淡 */
+function rgb(a){return 'rgb('+a.map(Math.round).join(',')+')';}
+function adhPanel(){
+  function cup(x,h,c,t){return '<rect x="'+(x-24)+'" y="'+(430-h)+'" width="48" height="'+h+'" fill="'+rgb(c)+'"/><path d="M'+(x-24)+' 358V430H'+(x+24)+'V358" fill="none" stroke="'+INK+'" stroke-width="3" stroke-linejoin="round"/>'+T(x,450,t,{w:900});}
+  function bar(id,x,n,f){return T(x,354,n,{w:900})+'<rect x="'+(x-20)+'" y="362" width="40" height="70" fill="#fff"/><rect id="'+id+'" x="'+(x-20)+'" width="40" fill="'+f+'"/><rect x="'+(x-20)+'" y="362" width="40" height="70" rx="3" fill="none" stroke="'+INK+'" stroke-width="2.5"/><g id="'+id+'-t">'+T(x,451,'')+'</g>';}
+  return '<g id="ads">'+cup(89,20,UR[0],'缺水：尿少而濃')+cup(231,58,UR[2],'喝水後：尿多而淡')+'</g><g id="adm" class="hide">'+
+    bar('b-adh',56,'ADH','#a9c3ee')+bar('b-re',160,'腎臟回收水分','#7fc4e8')+bar('b-ur',264,'尿量','')+
+    '<path d="M30 397H90M130 397H194M230 397H290" stroke="'+INK+'" stroke-width="1.5" stroke-dasharray="4 3"/>'+T(110,402,'平時')+T(212,402,'平時')+'</g>';
+}
+/* 向光性：莖的形狀由 stem(彎曲程度 0～1, 生長素移動 0～1) 畫 */
+function photo(){
+  var s='<g id="ph-light"><g stroke="'+INK+'" stroke-width="2"><circle cx="286" cy="38" r="20" fill="'+YEL+'"/></g>'+T(286,43,'光',{z:15,w:900})+P('M262 46L222 60',INK,{w:3})+P('M266 56L234 78',INK,{w:3})+P('M276 64L258 94',INK,{w:3})+'</g>';
+  s+='<path id="ph-r" fill="#e5f5ec"/><path id="ph-l" fill="#e5f5ec"/><path id="ph-c" fill="none" stroke="#8fb9a1" stroke-width="1.5"/><path id="ph-o" fill="none" stroke="'+INK+'" stroke-width="3" stroke-linejoin="round"/>';
+  s+='<g id="ph-leaf" fill="#a8d9bb" stroke="'+INK+'" stroke-width="2.5" stroke-linejoin="round"><path d="M0 0Q-26 -2 -30 -24Q-6 -24 0 0z"/><path d="M0 0Q26 -2 30 -24Q6 -24 0 0z"/></g><g id="ph-d" fill="'+BLUE+'">';
+  for(var i=0;i<12;i++)s+='<circle r="4"/>';
+  s+='</g><path d="M20 282H300" stroke="'+INK+'" stroke-width="4" stroke-linecap="round"/><circle cx="118" cy="302" r="4" fill="'+BLUE+'"/>'+T(128,307,'＝生長素',{a:'start'});
+  s+='<g id="ph-side">'+T(54,186,'背光側',{z:16,w:900})+T(246,212,'向光側',{z:16,w:900})+'</g><g id="ph-aux">'+T(54,208,'生長素較多',{c:BLUE})+T(246,234,'生長素較少',{c:BLUE})+'</g><g id="ph-grow">'+T(54,232,'長得快',{z:17,w:900,c:RED})+T(246,256,'長得慢')+'</g><g id="ph-end">'+T(100,56,'莖彎向光源',{z:16,w:900})+'</g>';
+  return svg(320,314,'向光性示意圖：光從右邊照來，莖的左側是背光側，生長素較多、長得快，莖就彎向右邊的光源',s,'id="pho"');
 }
 
 /* ---------- 內容 ---------- */
@@ -308,7 +339,7 @@ var U=[
   '<h4>動物的行為</h4>'+table(['','本能行為','學習行為'],[['怎麼來','生來就會','靠經驗或練習'],['例子','蜘蛛結網、飛蛾趨光、嬰兒吸奶','小狗聽口令、騎腳踏車']],[20,42,38])+
   '<h4>植物的感應：先看是不是「長」出來的</h4>'+table(['','生長運動（向性）','觸發運動'],[['原因','兩側生長速度不同，和生長素有關','細胞內水分（膨壓）改變'],['速度','慢','快'],['能恢復嗎','不能','能'],['例子','向光性、向地性、向觸性','含羞草閉合、捕蠅草捕蟲']],[22,41,37])+
   '<p class="note">酢漿草、合歡的葉片白天張開、晚上閉合，叫睡眠運動，也是水分改變造成的，不是生長。</p>'+
-  '<h4>向光性怎麼彎</h4>'+flow(['單側照光','背光側生長素較多','*背光側長得快','莖彎向光'])+
+  '<h4>向光性怎麼彎</h4>'+flow(['單側照光','背光側生長素較多','*背光側長得快','莖彎向光'])+anim('an-pho',photo())+
   '<h4>向地性的方向</h4>'+ul(['<b>根</b>：向下，朝地心長。','<b>莖</b>：向上，背著地心長。'])),
  trap:['神經：<b>快、短</b>。內分泌：<b>慢、長</b>。兩個不要記反。','胰臟是「雙重身分」：胰島素進<b>血液</b>，胰液經<b>導管</b>進小腸。','莖彎向光，是因為<b>背光側</b>長得快，不是向光側長得快。','含羞草、捕蠅草是觸發運動，和生長素無關；捲鬚纏繞是向觸性，屬於生長。'],
  q:[['比較神經系統和內分泌系統，下列哪一個敘述正確？',['神經傳得快、作用短；激素傳得慢、作用久','神經傳得慢、作用久；激素傳得快、作用短','兩者都靠血液運送訊息','兩者速度相同，只是位置不同'],0,['','剛好相反。想想縮手有多快，長高又要多久。','靠血液運送的只有激素。','縮手不到一秒，長高要好幾年，速度差很多。'],'神經像打電話，快而短；激素像寄包裹，慢而持久。'],
@@ -333,7 +364,7 @@ var U=[
   '<h4>尿液的路線</h4>'+flow(['血液','*腎臟（過濾、形成尿液）','輸尿管','膀胱（暫存）','尿道'])+
   '<p class="note">腎臟先過濾血液，再把有用的物質和大部分水分收回血液，剩下的才是尿液。</p>'+
   '<h4>含氮廢物的毒性</h4>'+table(['','毒性','誰排出'],[['氨','最強','多數魚類，直接排到水中'],['尿素','中間','人和其他哺乳類'],['尿酸','最弱、最省水','鳥類、多數爬蟲類']],[20,32,48])+
-  '<h4>水分恆定的迴路</h4>'+fig(loop('體內水分正常',[['水分不足','（流汗多、喝水少）'],['腦垂腺釋放的','ADH 變多'],['腎臟回收的','水分變多'],['尿少而濃','留住水分']],[['水分過多','（喝很多水）'],['腦垂腺釋放的','ADH 變少'],['腎臟回收的','水分變少'],['尿多而淡','排出水分']],'水分恆定的回饋迴路'))+
+  '<h4>水分恆定的迴路</h4>'+anim('an-adh',loop('體內水分正常',[['水分不足','（流汗多、喝水少）'],['腦垂腺釋放的','ADH 變多'],['腎臟回收的','水分變多'],['尿少而濃','留住水分']],[['水分過多','（喝很多水）'],['腦垂腺釋放的','ADH 變少'],['腎臟回收的','水分變少'],['尿多而淡','排出水分']],'水分恆定的回饋迴路。缺水時 ADH 變多，尿少而濃；喝水後 ADH 變少，尿多而淡',{id:'adh',h:118,s:adhPanel()}))+
   '<p class="note">ADH 是抗利尿激素。「抗利尿」就是「不要一直尿」，所以 ADH 多，尿就少。缺水時也會覺得口渴，提醒你喝水。</p>'),
  trap:['吸氣時橫膈<b>收縮、下降</b>，肋骨<b>上舉</b>。不要以為吸氣是橫膈往上。','是胸腔先變大，空氣才進來；不是空氣把胸腔撐大。','運動後呼吸變快，主要是因為血中<b>二氧化碳變多</b>。','尿素在<b>肝臟</b>形成；尿液在<b>腎臟</b>形成；膀胱只負責暫存。','ADH 多 → 水分回收多 → 尿<b>少而濃</b>。','糞便是沒消化的殘渣，排便不算排泄作用。'],
  q:[['吸氣的時候，身體發生什麼變化？',['橫膈下降，肋骨上舉，胸腔變大','橫膈上升，肋骨上舉，胸腔變大','橫膈下降，肋骨下降，胸腔變小','橫膈上升，肋骨下降，胸腔變小'],0,['','橫膈是盒子的底部，往上移會讓盒子變小。','肋骨下降時，胸腔會變小，空氣進不來。','這是呼氣的情形。'],'橫膈收縮下降、肋骨上舉，胸腔變大，空氣就流進肺。'],
@@ -351,7 +382,7 @@ var U=[
  sec('6-3','血糖恆定',
   comic([['joy','剛吃完一大碗飯，血糖上升了。','yel'],
    ['n','<b>胰島素</b>：把糖收進細胞，血糖<b class="b">下降</b>。','blu','h','⬇️'],['n','<b>升糖素</b>：把庫存放出來，血糖<b class="r">上升</b>。','red','h','⬆️']])+
-  '<h4>血糖的迴路</h4>'+fig(loop('血糖正常',[['血糖太高','（剛吃飽）'],['胰島分泌','胰島素變多'],['細胞利用葡萄糖','多的存成肝糖'],['血糖下降']],[['血糖太低','（肚子餓）'],['胰島分泌','升糖素變多'],['肝糖分解成','葡萄糖'],['血糖上升']],'血糖恆定的回饋迴路'))+
+  '<h4>血糖的迴路</h4>'+anim('an-glu',loop('血糖正常',[['血糖太高','（剛吃飽）'],['胰島分泌','胰島素變多'],['細胞利用葡萄糖','多的存成肝糖'],['血糖下降']],[['血糖太低','（肚子餓）'],['胰島分泌','升糖素變多'],['肝糖分解成','葡萄糖'],['血糖上升']],'血糖恆定的回饋迴路。胰島素降血糖，升糖素升血糖，兩者互相拮抗',{id:'glu',h:116,s:gluPanel()}))+
   '<h4>三種激素比一比</h4>'+table(['激素','來自','血糖'],[['胰島素','胰島','<b class="b">下降</b>'],['升糖素','胰島','<b class="r">上升</b>'],['腎上腺素','腎上腺','<b class="r">上升</b>（緊急時）']],[34,28,38])+
   '<p class="note">胰島素和升糖素作用相反、互相制衡，叫做<b>拮抗作用</b>。胰島素不足或作用不良時，血糖會太高，尿中可能出現葡萄糖，就是糖尿病。</p>'),
  trap:['胰島素<b>降</b>血糖，升糖素<b>升</b>血糖。記法：升糖素的名字就寫著「升糖」。','胰島素和升糖素<b>都</b>來自胰島；肝糖則存在肝臟和肌肉，不是存在胰臟。','三種激素裡，只有胰島素會讓血糖下降。','外溫動物不是體溫一定低，而是體溫會<b>隨環境改變</b>。','太熱時皮膚血管<b>擴張</b>，臉會變紅；太冷時才收縮。'],
@@ -532,6 +563,80 @@ $('seg').addEventListener('click',function(e){
       return ins?'吸氣：橫膈收縮下降、肋骨上舉 → 胸腔變大 → 空氣進入肺':'呼氣：橫膈舒張上升、肋骨下降 → 胸腔變小 → 空氣排出';
     },
     rest:function(){phase=-1;show($('chs'),true);show($('chm'),false);}
+  });
+})();
+
+/* 4、5 回饋迴路：一步 STEP 秒，先走左圈、回到正常，再走右圈。畫面只由 t 決定，所以重播一定回到起點 */
+var STEP=2.4,ORDER=[0,1,2,3,4,0,5,6,7,8,0];
+function level(v,t){var k=Math.min(v.length-1,Math.floor(t/STEP)),a=v[Math.max(0,k-1)];return a+(v[k]-a)*ease((t-k*STEP)/(STEP*.75));}
+function looper(id,o){
+  var fig=$(id),st=fig.querySelectorAll('.st');
+  function on(k){[].forEach.call(st,function(g,i){g.classList.toggle('on',i===k);});}
+  player('an-'+id,o.idle,{
+    done:o.done,
+    dur:function(){return STEP*ORDER.length+.6;},
+    draw:function(t){var k=Math.min(ORDER.length-1,Math.floor(t/STEP));fig.classList.add('run');on(ORDER[k]);o.draw(t,k);return o.say[k];},
+    rest:function(){fig.classList.remove('run');on(-1);o.rest();}
+  });
+}
+(function(){
+  var V=[.5,.86,.86,.68,.5,.5,.24,.24,.38,.5,.5];
+  function bar(v){set($('glv'),{y:449-87*v,height:87*v});}
+  looper('glu',{
+    idle:'按「播放動畫」，看血糖怎麼回到正常。',done:'胰島素降血糖，升糖素升血糖，兩者互相拮抗。',
+    say:['血糖正常','飯後｜吃完飯，血糖上升','飯後｜胰島分泌的胰島素變多','飯後｜細胞利用葡萄糖，多的存成肝糖','飯後｜胰島素讓血糖下降','血糖回到正常',
+      '肚子餓｜一段時間沒吃，血糖稍微下降','肚子餓｜胰島分泌的升糖素變多','肚子餓｜肝糖分解成葡萄糖，送進血液','肚子餓｜升糖素讓血糖上升','血糖回到正常。一降一升，互相拮抗'],
+    draw:function(t,k){bar(level(V,t));show($('ins'),k>=2&&k<=4||k===10);show($('gcg'),k>=7);show($('anta'),k===10);},
+    rest:function(){bar(.5);['ins','gcg','anta'].forEach(function(i){show($(i),true);});}
+  });
+})();
+(function(){
+  var A=[.5,.5,.88,.88,.88,.5,.5,.14,.14,.14,.5],R=[.5,.5,.5,.88,.88,.5,.5,.5,.14,.14,.5],U=[.5,.5,.5,.5,.18,.5,.5,.5,.5,.9,.5];
+  function bar(id,v,w){set($(id),{y:432-70*v,height:70*v});var x=$(id+'-t').firstChild,s=v>.6?w[2]:v<.4?w[0]:w[1];if(x.textContent!==s)x.textContent=s;}
+  looper('adh',{
+    idle:'按「播放動畫」，比較缺水和喝水後的尿。',done:'缺水：ADH 多，尿少而濃。喝水後：ADH 少，尿多而淡。',
+    say:['體內水分正常','缺水｜流汗多、喝水少，體內水分不足','缺水｜腦垂腺釋放的 ADH 變多','缺水｜腎臟回收的水分變多','缺水｜尿少而濃，把水分留住','體內水分回到正常',
+      '喝水後｜喝了很多水，體內水分過多','喝水後｜腦垂腺釋放的 ADH 變少','喝水後｜腎臟回收的水分變少','喝水後｜尿多而淡，把水分排出','體內水分回到正常'],
+    draw:function(t){
+      show($('ads'),false);show($('adm'),true);
+      var w=['變少','平時','變多'],u=level(U,t),c=u<.5?UR[0]:UR[2],f=Math.abs(u-.5)/(u<.5?.32:.4);
+      bar('b-adh',level(A,t),w);bar('b-re',level(R,t),w);bar('b-ur',u,['少而濃','平時','多而淡']);
+      $('b-ur').setAttribute('fill',rgb(UR[1].map(function(a,i){return a+(c[i]-a)*f;})));
+    },
+    rest:function(){show($('ads'),true);show($('adm'),false);}
+  });
+})();
+
+/* 6 向光性：向光側長度幾乎不變、背光側變長，莖才會彎 */
+(function(){
+  var dots=document.querySelectorAll('#ph-d circle'),W=20,ROW=6;
+  function stem(b,m){
+    var th=Math.max(.001,1.05*b),L=150+W*th,r=L/th;
+    function pt(s,u){var a=th*s;return [130+r*(1-Math.cos(a))+u*W*Math.cos(a),280-r*Math.sin(a)+u*W*Math.sin(a)];}
+    function side(u,back){var a=[];for(var i=0;i<=16;i++)a.push(pt((back?16-i:i)/16,u).map(function(n){return n.toFixed(1);}).join(' '));return a.join('L');}
+    $('ph-l').setAttribute('d','M'+side(-1)+'L'+side(0,1)+'z');$('ph-r').setAttribute('d','M'+side(0)+'L'+side(1,1)+'z');
+    $('ph-o').setAttribute('d','M'+side(-1)+'L'+side(1,1));
+    var c='M'+side(0);for(var i=1;i<ROW;i++)c+='M'+pt(i/ROW,-1).join(' ')+'L'+pt(i/ROW,1).join(' ');
+    $('ph-c').setAttribute('d',c);
+    var tip=pt(1,0);$('ph-leaf').setAttribute('transform','translate('+tip.join(' ')+') rotate('+th*180/Math.PI+')');
+    [].forEach.call(dots,function(d,i){   /* 每格左右各一點；右邊 6 點有 4 點移到背光側 */
+      var row=i>>1,s=(row+.5)/ROW,u=i%2?.5:-.68;
+      if(i%2&&row%3){u=.5-.78*m;s+=.045*m;}else if(!(i%2)&&row%3)s-=.045*m;
+      var p=pt(s,u);set(d,{cx:p[0],cy:p[1]});
+    });
+  }
+  function draw(light,m,b,grow,end){
+    stem(b,m);show($('ph-light'),light);show($('ph-side'),light);show($('ph-aux'),m>=1);show($('ph-grow'),grow);show($('ph-end'),end);
+    $('ph-l').setAttribute('fill',grow?'#ffe48a':'#e5f5ec');
+  }
+  player('an-pho','按「播放動畫」，看莖怎麼彎向光。',{
+    done:'背光側長得快，莖就彎向光源。',
+    dur:function(){return 13;},
+    draw:function(t){
+      draw(t>=1.2,ease((t-3.6)/2.2),ease((t-6.6)/5),t>=6.6,t>=11.6);
+      return t<1.2?'莖原本直直向上長':t<3.6?'步驟 1／4　光只從一側照過來':t<6.6?'步驟 2／4　背光側的生長素變多':t<9?'步驟 3／4　背光側長得快':'步驟 4／4　莖慢慢彎向光源';
+    },
+    rest:function(){draw(true,1,1,true,true);}
   });
 })();
 
