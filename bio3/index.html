@@ -111,6 +111,39 @@ ul.k li{margin:5px 0}
 .end button{min-height:44px;border:2px solid var(--ink);border-radius:10px;background:#fff;padding:0 14px;font-size:15px;font-weight:700}
 .back{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:12px;background:var(--ink);color:#fff;font-weight:700;text-decoration:none}
 @media (max-width:350px){.nav a{font-size:14px}.sec,.quiz{padding:14px 12px}.cat{width:68px;height:68px}}
+/* 電腦版：單欄放寬。1000px 以上才生效，手機（含橫放）和直放平板不受影響 */
+@media (min-width:1000px){
+body{font-size:19px}
+.top>div,.top>nav,main{max-width:960px}
+.home,.score,.nav a{font-size:17px}
+.score b{font-size:21px}
+main{padding-top:24px}
+.uh{padding:18px 24px}
+.uh span{font-size:16px}
+.uh h2{font-size:30px}
+.sec,.quiz,.trap{padding:24px}
+.sec>h3,.quiz>h3,.trap h3{font-size:24px}
+h4{margin:30px 0 10px;font-size:20px}
+.note,table{font-size:17px}
+th,td{padding:9px 12px}
+.flow{font-size:18px;gap:8px 6px}
+.flow+.fig{margin-top:14px}
+.comic{gap:12px}
+.pn{padding:14px 18px;gap:14px}
+.say{font-size:19px;padding:10px 16px}
+.say b{white-space:nowrap}
+.cat{width:104px;height:104px}
+.pn:not(.w) .cat{width:88px;height:88px}
+.prop{font-size:44px}
+.fig{padding:16px}
+.fig svg,.seg,.cap,.ctl{max-width:520px}
+.fig svg{max-height:max(640px,100vh - 260px)}   /* 高的圖（循環、反射、迴路）配合螢幕高度，播放時盡量整張看得到 */
+.seg{margin:0 auto 12px}
+.cap{font-size:18px}
+.seg button,.ctl button{min-height:50px;font-size:17px}
+.opt,.fb{font-size:18px}
+.end button{font-size:17px}
+}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}#route g,#route .ch{transition:none}.cap,.ctl{display:none}}
 </style>
 </head>
@@ -124,7 +157,7 @@ ul.k li{margin:5px 0}
   <marker id="a-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c93434"/></marker>
   <marker id="a-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2459b8"/></marker>
 </defs></svg>
-<span class="ver">v2.4</span><!-- 版本號：和首頁一起遞增 -->
+<span class="ver">v2.5</span><!-- 版本號：和首頁一起遞增 -->
 <main id="main"></main>
 
 <script>
